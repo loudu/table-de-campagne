@@ -219,6 +219,7 @@ tr.det td{background:var(--soft);font-size:15px}tr.det p{margin:4px 0}
 .wl-title{font:400 clamp(44px,6vw,64px)/1.1 "Eagle Lake",serif;letter-spacing:.04em;color:#fff;margin:0;text-shadow:0 0 24px #ffffff22}
 .wl-hint{margin:0;font:italic 15px "Alegreya Sans",sans-serif;color:#8a8a8a;opacity:0;animation:wlhint 1s ease 2.5s forwards}
 @keyframes wlhint{to{opacity:1}}
+.wl-status{margin:0;max-width:min(440px,90vw);text-align:center;font:16px/1.4 "Alegreya Sans",sans-serif;color:#d9d9d9}.wl-status.err{color:#e48a8a}.wl-status:empty{display:none}
 #wl-form{display:grid;justify-items:center;gap:30px;width:min(440px,100%)}
 .wl-label{font:400 clamp(22px,3vw,28px)/1.1 "Eagle Lake",serif;letter-spacing:.04em;color:#fff}
 .wl-field{position:relative;width:min(412px,calc(100% - 28px));height:clamp(68px,12vw,90px)}
@@ -336,6 +337,7 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
         <input id="wl-mail" class="wl-input" type="email" autocomplete="email" inputmode="email" spellcheck="false">
       </div>
       <p class="wl-hint wl-hint2">Appuyez sur Entrée pour accéder à la table</p>
+      <p id="wl-status" class="wl-status" role="status" aria-live="polite"></p>
     </form>
   </section>
 </div>
@@ -353,7 +355,7 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 46</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 47</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -445,7 +447,7 @@ const ui={view:'joueurs',sel:null,prep:{no:null,mon:[]},attack:null,endXP:null,f
 try{ui.sel=localStorage.getItem('tc-sel')}catch(e){}
 /* les données reçues de la base sont figées : on travaille toujours sur une copie */
 const cl=v=>v==null?v:JSON.parse(JSON.stringify(v));
-async function w(p){try{return await p}catch(e){if(e&&e.code==='invalid_argument'){readOnly=true;toast("Modification refusée : il vous faut l'accès Contributeur ou plus.")}else toast("Échec de l'enregistrement, réessayez"+(e&&(e.code||e.message)?` (${e.code||e.message})`:'')+'.');throw e}}
+async function w(p){try{return await p}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission-denied')){readOnly=true;toast("Modification refusée : il vous faut l'accès Contributeur ou plus.")}else toast("Échec de l'enregistrement, réessayez"+(e&&(e.code||e.message)?` (${e.code||e.message})`:'')+'.');throw e}}
 
 /* ---------- Musique générée (Web Audio) ---------- */
 const Music=(()=>{let ctx,out,rev,an,noise,timer=null,cur=null,rng=Math.random,step=0,nt=0,bed=[],prog,mel=7,vol=.6,key='';
@@ -867,8 +869,49 @@ function route(){let h=location.hash.slice(1);if(!['joueurs','mj','table','carne
 addEventListener('hashchange',route);
 function banner(t){const b=$('#banner');b.textContent=t;b.hidden=!t}
 
+/* ---- Version autonome (hors Claude) : Firebase Auth (lien e-mail) + Firestore + Storage ---- */
+function fbLogoutBtn(fn){if($('#logout'))return;const b=document.createElement('button');b.id='logout';b.type='button';b.className='sm';b.textContent='Se déconnecter';b.onclick=fn;$('#who').after(b)}
+async function fbStart(C){const V=C.sdk||'13.5.0',U='https://www.gstatic.com/firebasejs/'+V+'/';
+  const [A,Au,F]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-auth.js'),import(U+'firebase-firestore.js')]);
+  const app=A.initializeApp(C.config),auth=Au.getAuth(app);try{auth.languageCode='fr'}catch(e){}
+  const fs=F.getFirestore(app),WL=window.__wl||{status(){},step2(){},close(){},mail:null};
+  const KEY='tdc-mail',href=location.href;
+  const finish=async mail=>{WL.status('Connexion…');try{await Au.signInWithEmailLink(auth,mail,href);localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname+location.hash)}
+    catch(e){WL.status(e.code==='auth/invalid-action-code'?'Ce lien a expiré ou a déjà servi. Entrez votre adresse pour en recevoir un nouveau.':e.code==='auth/invalid-email'?"Cette adresse ne correspond pas au lien reçu.":'Connexion impossible ('+e.code+').',true);history.replaceState(null,'',location.pathname+location.hash);pendingLink=false}};
+  let pendingLink=Au.isSignInWithEmailLink(auth,href);
+  window.__tdcAuthSubmit=async mail=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){WL.status('Entrez une adresse e-mail valide.',true);return}
+    if(pendingLink){pendingLink=false;return finish(mail)}
+    WL.status('Envoi du lien…');try{await Au.sendSignInLinkToEmail(auth,mail,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem(KEY,mail);
+      WL.status('Lien envoyé à '+mail+'. Ouvrez-le depuis cet appareil pour entrer à la table. Pensez à regarder dans les indésirables.')}
+    catch(e){WL.status(e.code==='auth/operation-not-allowed'?"La connexion par lien e-mail n'est pas activée dans Firebase.":e.code==='auth/quota-exceeded'?"Trop d'envois aujourd'hui, réessayez demain.":e.code==='auth/unauthorized-continue-uri'?"Ce site n'est pas autorisé dans Firebase (domaines autorisés).":"Échec de l'envoi ("+e.code+').',true)}};
+  if(pendingLink){WL.step2();const m=localStorage.getItem(KEY);if(m){pendingLink=false;await finish(m)}else WL.status('Confirmez votre adresse e-mail pour terminer la connexion.')}
+  const u=await new Promise(res=>{const off=Au.onAuthStateChanged(auth,x=>{if(x){off();res(x)}})});
+  WL.close();const email=(u.email||'').toLowerCase(),mj=(C.mj||[]).map(x=>String(x).toLowerCase()).includes(email);
+  const db=fbDB(F,fs);
+  try{await db.doc('joueurs/'+u.uid).set({email,owner:u.uid,t:Date.now(),mj})}catch(e){console.warn('inscription',e)}
+  let assets=null;if(mj&&C.config.storageBucket){try{const St=await import(U+'firebase-storage.js'),sto=St.getStorage(app);
+    assets={upload:async f=>{const id='img/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+f.name.replace(/[^\w.-]+/g,'_');const r=St.ref(sto,id);await St.uploadBytes(r,f,{contentType:f.type});return{id,url:await St.getDownloadURL(r)}},
+      delete:async id=>{await St.deleteObject(St.ref(sto,id))}}}catch(e){console.warn('stockage',e)}}
+  return{db,user:{id:async()=>u.uid},uid:u.uid,email,mj,assets,logout:async()=>{await Au.signOut(auth);location.reload()}}}
+/* Les documents sont rangés sous forme JSON (champ _j) : Firestore refuse les tableaux imbriqués et les valeurs undefined.
+   owner et t restent en clair pour les règles de sécurité et le tri. */
+function fbDB(F,fs){const enc=d=>{const o={_j:JSON.stringify(d??{})};if(d&&d.owner!=null)o.owner=String(d.owner);if(d&&typeof d.t==='number')o.t=d.t;return o};
+  const dec=x=>{if(!x)return undefined;try{return JSON.parse(x._j)}catch(e){return x}};
+  const snap=s=>({id:s.id,exists:s.exists(),data:()=>dec(s.data())});
+  const qs=s=>{const docs=s.docs.map(snap);return{docs,size:docs.length,empty:!docs.length}};
+  const doc=p=>{const r=F.doc(fs,p);return{id:r.id,path:p,get:async()=>snap(await F.getDoc(r)),set:async d=>F.setDoc(r,enc(d)),
+    update:async d=>{const cur=dec((await F.getDoc(r)).data())||{};return F.setDoc(r,enc({...cur,...JSON.parse(JSON.stringify(d))}))},
+    delete:async()=>F.deleteDoc(r),onSnapshot:(f,e)=>F.onSnapshot(r,s=>f(snap(s)),e||(()=>{}))}};
+  const col=(c,q={})=>{const mk=()=>{const parts=[];if(q.o)parts.push(F.orderBy(q.o,q.d||'asc'));if(q.l)parts.push(F.limit(q.l));return F.query(F.collection(fs,c),...parts)};
+    return{path:c,orderBy:(o,d)=>col(c,{...q,o,d}),limit:l=>col(c,{...q,l}),doc:id=>id?doc(c+'/'+id):doc(F.doc(F.collection(fs,c)).path),
+      add:async d=>{const r=F.doc(F.collection(fs,c));await F.setDoc(r,enc(d));return doc(r.path)},get:async()=>qs(await F.getDocs(mk())),onSnapshot:(f,e)=>F.onSnapshot(mk(),s=>f(qs(s)),e||(()=>{}))}};
+  return{doc,collection:c=>col(c)}}
+
 async function boot(){let real=null;try{real=await window.claude?.use?.('db')}catch(e){}
-  if(real){db=real;try{user=await window.claude.use('user')}catch(e){}try{me=(await user?.id?.())||'anon'}catch(e){}try{isMJ=!!(await user?.canEdit?.())}catch(e){}realMJ=isMJ;if(isMJ){try{assets=await window.claude.use('assets')}catch(e){}}
+  if(!real&&window.TDC_FIREBASE){try{const fb=await fbStart(window.TDC_FIREBASE);real=fb.db;user=fb.user;me=fb.uid;isMJ=fb.mj;realMJ=isMJ;assets=isMJ?fb.assets:null;
+      $('#who').textContent=(isMJ?'Maître du jeu · ':'')+fb.email;fbLogoutBtn(fb.logout);db=real}
+    catch(e){console.error(e);banner('Connexion impossible au serveur de la campagne ('+(e.code||e.message)+').');return}}
+  else if(real){db=real;try{user=await window.claude.use('user')}catch(e){}try{me=(await user?.id?.())||'anon'}catch(e){}try{isMJ=!!(await user?.canEdit?.())}catch(e){}realMJ=isMJ;if(isMJ){try{assets=await window.claude.use('assets')}catch(e){}}
     try{const p=await user?.me?.();if(p?.name)$('#who').textContent=(isMJ?'Maître du jeu · ':'')+p.name}catch(e){}if(!$('#who').textContent&&isMJ)$('#who').textContent='Maître du jeu';
     try{const cw=await user?.can?.('data.write');if(cw===false){readOnly=true;banner("Vous pouvez consulter la table, mais pas modifier les fiches. Demandez au MJ l'accès Contributeur.")}}catch(e){}}
   else{db=memDB();local=true;isMJ=true;realMJ=true;banner("Aperçu local : rien n'est enregistré ni partagé. Ouvrez la page depuis claude.ai pour jouer en ligne.")}
@@ -891,6 +934,9 @@ route();boot().then(initPlayerView);
   let step=1;const next=()=>{if(step!==1)return;step=2;s1.classList.remove('on');s2.classList.add('on');setTimeout(()=>mail.focus(),300)};
   s1.addEventListener('click',next);setTimeout(()=>{try{s1.focus()}catch(e){}},50);
   document.addEventListener('keydown',e=>{if(step===1&&!W.classList.contains('out')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}});
-  document.getElementById('wl-form').addEventListener('submit',e=>{e.preventDefault();step=3;W.classList.add('out');setTimeout(()=>W.remove(),850)});
+  const st=document.getElementById('wl-status'),close=()=>{if(step===3)return;step=3;W.classList.add('out');setTimeout(()=>W.remove(),850)};
+  window.__wl={step2:()=>{next()},status:(t,err)=>{st.textContent=t||'';st.classList.toggle('err',!!err)},close,mail};
+  if(window.TDC_FIREBASE){const h=W.querySelector('.wl-hint2');if(h)h.textContent='Appuyez sur Entrée pour recevoir votre lien de connexion'}
+  document.getElementById('wl-form').addEventListener('submit',e=>{e.preventDefault();if(window.TDC_FIREBASE){window.__tdcAuthSubmit?.(mail.value.trim());return}close()});
 })();
 </script>
