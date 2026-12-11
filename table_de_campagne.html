@@ -284,6 +284,20 @@ tr.det td{background:var(--soft);font-size:15px}tr.det p{margin:4px 0}
 .tfiche button.pri{background:linear-gradient(#e3e6ea,#9ea4ab);border-color:#d7dbe0;color:#0b0c0e}
 .captgt select{min-width:0;flex:1 1 200px}
 .mjtag{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;border:1px solid #b3121b;color:#ffb3b7;font-size:13px;white-space:nowrap}
+.chatbox{display:flex;flex-direction:column;gap:8px;min-height:0}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto;padding-right:2px}
+.cm{display:flex;gap:8px;align-items:flex-end}
+.cm.new{animation:cmin .35s ease-out}
+.cav{width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;font:400 17px "Eagle Lake",serif;color:#e8d6d6;background:radial-gradient(circle at 40% 35%,#2a2d31,#0b0c0e);border:1px solid #c0c5cc88}
+.cav img{width:100%;height:100%;object-fit:cover}
+.cbb{background:#17191c;border:1px solid #2e3136;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:14px;line-height:1.35;min-width:0}
+.cbb b{font:400 14px "Eagle Lake",serif;color:#c0c5cc}
+.cbb .ccat{margin-left:6px;font-size:12px;color:#9a9ea6}
+.cbb p{margin:2px 0 0;color:#eceef1;overflow-wrap:anywhere}
+.cbb small{display:block;text-align:right;color:#8a8f96;font-size:12px}
+.cm:last-child .cbb{border-color:#c0c5cc88}
+@keyframes cmin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cm.new{animation:none}}
 .rollsbelow{margin-top:14px;border:1px solid #2a2d31;border-radius:16px;padding:14px 18px 16px;background:#0b0c0e;color:#e4e6ea}
 .rollsbelow h3{color:#f0f1f3;font-size:18px;margin:0 0 6px}
 .rollsbelow .feed{max-height:320px;font-size:15px}
@@ -339,7 +353,7 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 44</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 45</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -790,14 +804,14 @@ function foesStage(cb){if(!cb)return '';const F=(cb.l||[]).map((x,i)=>[x,i]).fil
   return `<div class="foe ${i===cb.idx?'turn':''} ${down?'down':''}"><div class="med">${pic?`<img src="${esc(pic)}" alt="">`:`<span>${esc((x.nom||'?')[0])}</span>`}</div><b>${esc(x.nom)}</b><small>${pvState(x.pv,x.max)}</small>${bar(x.pv,x.max)}</div>`}).join('')}</div>`}
 function renderTable(){if(editing($('#v-table'))){ui.tDirty=true;return}ui.tDirty=false;const sc=S.scene||{},m=sc.music||{},cb=S.combat&&S.combat.actif?S.combat:null;const img=sc.img&&/^(https:|\/_blob\/)/.test(sc.img)?sc.img:'';
   $('#v-table').innerHTML=`<div class="tablev ${cb?'incombat':''}" id="tv" style="--ph:-${Date.now()%7000}ms"><div class="maincol"><div class="stage ${S.dial.cur?'hasdlg':''}">${img?`<img src="${esc(img)}" alt="${esc(sc.titre||'Scène')}">`:sc.titre?`<div class="wait"><h2 style="color:#e4e6ea">${esc(sc.titre)}</h2>${sc.sous?`<p>${esc(sc.sous)}</p>`:''}</div>`:''}
-   ${img&&(sc.titre||sc.sous)?`<div class="cap"><h2>${esc(sc.titre||'')}</h2>${sc.sous?`<p>${esc(sc.sous)}</p>`:''}</div>`:''}<button class="fs sm" data-act="fs">Plein écran</button>${foesStage(cb)}${bigRoll()}${dlgStage()}</div></div>
+   ${img&&(sc.titre||sc.sous)?`<div class="cap"><h2>${esc(sc.titre||'')}</h2>${sc.sous?`<p>${esc(sc.sous)}</p>`:''}</div>`:''}<button class="fs sm" data-act="fs">Plein écran</button>${foesStage(cb)}${bigRoll()}</div></div>
    <aside class="side">
     ${isMJ?`<div><h3>Ambiance</h3><div class="np"><button class="sm" data-act="snd">${ui.sound?'Couper le son ici':'Activer le son ici'}</button><canvas id="viz" aria-hidden="true"></canvas></div><p class="ini st8" style="margin:6px 0 0">${m.on?'♪ '+esc(MOODS[m.mood]?.nom||''):'Pas de musique en cours'}</p></div>`:`<div class="sndrow"><h3>Son</h3><button class="sndtog ${ui.sound?'on':''}" data-act="snd" role="switch" aria-checked="${ui.sound}"><i aria-hidden="true"></i><span>${ui.sound?'On':'Off'}</span></button></div>`}
     ${cb?`<div><h3>Initiative · manche ${cb.tour}</h3><div class="ini">${(cb.l||[]).map((x,i)=>{let pv,max;if(x.t==='pj'){const c=S.pj[x.id];if(!c)return '';pv=+c.pv;max=calc(c).pvMax}else{pv=x.pv;max=x.max}return `<div class="${i===cb.idx?'turn':''} ${pv<=0?'out':''}"><b>${esc(x.nom)}</b> <span class="st8">· ${x.t==='pj'?pv+' / '+max+' PV':pvState(pv,max)}</span>${bar(pv,max)}</div>`}).join('')}</div></div>`:''}
     ${diceHTML()}
-    ${(S.dial.hist||[]).length?`<div><div class="flex" style="justify-content:space-between;gap:8px"><h3>Dialogues</h3>${isMJ?(ui.clrAsk==='dial'?`<span class="flex" style="gap:6px"><button class="sm red" data-act="clr-dial">Tout effacer ?</button><button class="sm" data-act="clrno">Non</button></span>`:`<button class="sm" data-act="clrask" data-k="dial">Effacer l’historique</button>`):''}</div><div class="feed" style="max-height:220px">${S.dial.hist.slice(0,8).map(l=>`<div><b>${esc(l.nom)}</b> <span class="st8">${esc(l.cat||'')}</span><br>« ${esc(l.texte)} »</div>`).join('')}</div></div>`:''}
+    ${(S.dial.hist||[]).length?`<div class="chatbox"><div class="flex" style="justify-content:space-between;gap:8px"><h3>Dialogues</h3>${isMJ?(ui.clrAsk==='dial'?`<span class="flex" style="gap:6px"><button class="sm red" data-act="clr-dial">Tout effacer ?</button><button class="sm" data-act="clrno">Non</button></span>`:`<button class="sm" data-act="clrask" data-k="dial">Effacer l’historique</button>`):''}</div><div class="chat" id="chatfeed">${S.dial.hist.slice(0,12).reverse().map(l=>{const pic=l.portrait&&/^(https:|\/_blob\/)/.test(l.portrait)?l.portrait:'';const hm=l.t?new Date(l.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';return `<div class="cm ${(l.t||0)>(ui.chatSeen||0)?'new':''}"><div class="cav">${pic?`<img src="${esc(pic)}" alt="">`:esc((l.nom||'?')[0])}</div><div class="cbb"><b>${esc(l.nom)}</b>${l.cat?`<span class="ccat">${esc(l.cat)}</span>`:''}<p>${esc(l.texte)}</p>${hm?`<small>${hm}</small>`:''}</div></div>`}).join('')}</div></div>`:''}
     
-   </aside></div>${myFicheHTML()}<div class="rollsbelow ${ui.rollsOpen?'open':''}"><div class="flex" style="justify-content:space-between;gap:8px;align-items:center"><h3>Historique des lancers</h3>${isMJ?(ui.clrAsk==='rolls'?`<span class="flex" style="gap:6px"><button class="sm red" data-act="clr-rolls">Tout effacer ?</button><button class="sm" data-act="clrno">Non</button></span>`:`<button class="sm" data-act="clrask" data-k="rolls">Effacer l’historique</button>`):''}</div><div class="feed">${feedHTML()}</div>${S.rolls.length>1?`<button class="sm rtog" data-act="rtog" aria-expanded="${!!ui.rollsOpen}">${ui.rollsOpen?'Masquer les lancers précédents':'Afficher les lancers précédents ('+(S.rolls.length-1)+')'}<span aria-hidden="true">▾</span></button>`:''}</div>`;drawViz()}
+   </aside></div>${myFicheHTML()}<div class="rollsbelow ${ui.rollsOpen?'open':''}"><div class="flex" style="justify-content:space-between;gap:8px;align-items:center"><h3>Historique des lancers</h3>${isMJ?(ui.clrAsk==='rolls'?`<span class="flex" style="gap:6px"><button class="sm red" data-act="clr-rolls">Tout effacer ?</button><button class="sm" data-act="clrno">Non</button></span>`:`<button class="sm" data-act="clrask" data-k="rolls">Effacer l’historique</button>`):''}</div><div class="feed">${feedHTML()}</div>${S.rolls.length>1?`<button class="sm rtog" data-act="rtog" aria-expanded="${!!ui.rollsOpen}">${ui.rollsOpen?'Masquer les lancers précédents':'Afficher les lancers précédents ('+(S.rolls.length-1)+')'}<span aria-hidden="true">▾</span></button>`:''}</div>`;drawViz();const cf=$('#chatfeed');if(cf)cf.scrollTop=cf.scrollHeight;ui.chatSeen=Math.max(ui.chatSeen||0,...(S.dial.hist||[]).map(l=>l.t||0))}
 $('#v-table').addEventListener('focusout',()=>setTimeout(()=>{if(ui.tDirty&&!editing($('#v-table')))renderTable()},50));
 $('#v-table').addEventListener('input',e=>{const t=e.target;if(t.id==='rd-n')ui.rn=Math.max(1,Math.min(20,+t.value||1));if(t.id==='rd-b')ui.rb=+t.value||0;if(t.id==='rd-who')ui.rw=t.value;if(t.id==='rd-sec')ui.rsec=t.checked;const g=$('#rd-go');if(g)g.textContent=`Lancer ${ui.rn||1}d${ui.rf||20}${ui.rb?' '+sg(ui.rb):''}`});
 $('#v-table').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tfiche'))ui.tfOpen=e.target.open},true);
