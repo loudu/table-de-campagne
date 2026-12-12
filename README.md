@@ -11,7 +11,7 @@ Plateforme de jeu de rôle pour la campagne : fiches des personnages, table de j
 ## Deux façons de jouer
 
 1. **Sur claude.ai** : l'artifact « Table de campagne », comme avant.
-2. **En autonome** (Firebase) : les joueurs entrent leur adresse e-mail sur l'écran de bienvenue, reçoivent un lien de connexion et arrivent à la table. Le compte est créé au premier clic sur le lien, sans mot de passe. Chaque joueur inscrit est noté dans `joueurs/`. L'adresse listée comme MJ obtient l'espace Maître du jeu.
+2. **En autonome** (Firebase), **sur invitation** : le MJ ajoute l'adresse d'un joueur dans « Joueurs invités » (espace Maître du jeu). Le joueur entre cette adresse sur l'écran de bienvenue, reçoit un lien de connexion et arrive à la table. Le compte est créé au premier clic sur le lien, sans mot de passe. Une adresse non invitée ne reçoit pas de lien, et les règles Firestore lui refusent toutes les données. Chaque joueur inscrit est noté dans `joueurs/`. L'adresse listée comme MJ obtient l'espace Maître du jeu.
 
 Sans configuration Firebase, `web/index.html` tourne en aperçu local (rien n'est enregistré).
 

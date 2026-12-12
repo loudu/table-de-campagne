@@ -4,23 +4,32 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function connecte() { return request.auth != null; }
     function mj() { return connecte() && request.auth.token.email in ['adresse-du-mj@exemple.fr']; }
+    // Joueur invité par le MJ (document invites/<e-mail en minuscules>).
+    function invite() { return connecte() && exists(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())); }
+    function membre() { return mj() || invite(); }
+
+    // Liste d'invités : l'écran de connexion vérifie une adresse précise (get), seul le MJ voit la liste et la modifie.
+    match /invites/{email} {
+      allow get: if true;
+      allow list, write: if mj();
+    }
 
     // Joueurs inscrits : chacun écrit sa propre entrée, le MJ voit tout le monde.
     match /joueurs/{uid} {
       allow read: if mj() || (connecte() && request.auth.uid == uid);
-      allow write: if connecte() && request.auth.uid == uid;
+      allow write: if membre() && request.auth.uid == uid;
     }
-    // Fiches : tous les joueurs connectés lisent et modifient (comme l'accès Contributeur sur Claude).
-    match /pj/{id} { allow read, write: if connecte(); }
-    match /cnotes/{id} { allow read, write: if connecte(); }
+    // Fiches : tous les joueurs invités lisent et modifient (comme l'accès Contributeur sur Claude).
+    match /pj/{id} { allow read, write: if membre(); }
+    match /cnotes/{id} { allow read, write: if membre(); }
     // Lancers : tout le monde lance, le MJ corrige et efface l'historique.
     match /rolls/{id} {
-      allow read, create: if connecte();
+      allow read, create: if membre();
       allow update, delete: if mj();
     }
     // Table commune et carnet : tout le monde lit, seul le MJ écrit.
-    match /session/{id} { allow read: if connecte(); allow write: if mj(); }
-    match /codex/{id} { allow read: if connecte(); allow write: if mj(); }
+    match /session/{id} { allow read: if membre(); allow write: if mj(); }
+    match /codex/{id} { allow read: if membre(); allow write: if mj(); }
     // Notes secrètes du MJ (scènes, PNJ, bestiaire).
     match /mj/{chemin=**} { allow read, write: if mj(); }
   }

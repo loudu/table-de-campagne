@@ -355,7 +355,7 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 47</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 48</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -441,7 +441,7 @@ function memDB(){const docs=new Map(),subs=new Set();const ping=()=>subs.forEach
   const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>snap(p),set:async d=>{docs.set(p,JSON.parse(JSON.stringify(d)));ping()},update:async d=>{docs.set(p,{...(docs.get(p)||{}),...JSON.parse(JSON.stringify(d))});ping()},delete:async()=>{docs.delete(p);ping()},onSnapshot:f=>{const h=()=>f(snap(p));subs.add(h);h();return()=>subs.delete(h)}});
   const col=(c,q={})=>({path:c,orderBy:(o,d)=>col(c,{...q,o,d}),limit:l=>col(c,{...q,l}),doc:id=>doc(c+'/'+(id||rid())),add:async d=>{const r=doc(c+'/'+rid());await r.set(d);return r},get:async()=>list(c,q),onSnapshot:f=>{const h=()=>f(list(c,q));subs.add(h);h();return()=>subs.delete(h)}});
   return{doc,collection:c=>col(c)}}
-let realMJ=false,db=null,user=null,assets=null,me='local',isMJ=false,local=false,readOnly=false;
+let fbMode=false,realMJ=false,db=null,user=null,assets=null,me='local',isMJ=false,local=false,readOnly=false;
 const S={pj:{},scene:{},combat:null,rolls:[],scenes:[],best:[],pnj:[],dial:{},codex:[],cnotes:{}};
 const ui={view:'joueurs',sel:null,prep:{no:null,mon:[]},attack:null,endXP:null,filter:'',open:{},pnjEdit:null,cxf:'tous',dlg:null,dlgT:0,pnjDel:null,mjNew:false,mjDel:null,newPJ:false,delAsk:false,sound:false};
 try{ui.sel=localStorage.getItem('tc-sel')}catch(e){}
@@ -630,7 +630,7 @@ function renderMJ(){const el=$('#v-mj');if(!isMJ)return;if(editing(el)){ui.mjDir
     ${rencHTML()}
     <details><summary>Créer un monstre</summary><form id="newmon" class="sec" style="margin-top:8px"><div class="grid2"><label>Nom<br><input id="nm-nom" required style="width:100%"></label><label>Type<br><input id="nm-type" style="width:100%" placeholder="Bête, Esprit…"></label></div><div class="flex"><label>Niveau<br><input id="nm-niv" type="number" min="1" max="20" value="2" style="width:80px"></label><label>Rang<br><select id="nm-rang">${Object.keys(RK).map(r=>`<option ${r==='Standard'?'selected':''}>${r}</option>`).join('')}</select></label><label>Ajust. PV %<br><input id="nm-apv" type="number" value="0" step="10" style="width:90px"></label><label>Ajust. dégâts %<br><input id="nm-adg" type="number" value="0" step="10" style="width:90px"></label></div><label>Notes<br><input id="nm-notes" style="width:100%" placeholder="Lieu, capacités, faiblesses"></label><p class="note" id="nm-prev" style="margin:0"></p><div><button class="pri" type="submit">Ajouter au bestiaire</button></div></form></details></div>
   </div><div class="sec">
-   <div class="card sec">${sceneHTML()}</div>
+   ${fbMode?`<div class="card sec">${invitesHTML()}</div>`:''}<div class="card sec">${sceneHTML()}</div>
    <div class="card sec">${pnjHTML()}</div>
    <div class="card sec">${musicHTML()}</div>
    <div class="card sec"><div class="flex" style="justify-content:space-between"><h3>Journal des dés</h3><button class="sm" data-act="clearrolls">Effacer</button></div><div class="feed">${feedHTML()}</div></div>
@@ -869,24 +869,37 @@ function route(){let h=location.hash.slice(1);if(!['joueurs','mj','table','carne
 addEventListener('hashchange',route);
 function banner(t){const b=$('#banner');b.textContent=t;b.hidden=!t}
 
+function invitesHTML(){const L=S.invites||[],J=S.joueurs||[],on=m=>J.some(j=>j.email===m);
+  return `<h2>Joueurs invités</h2><p class="note" style="margin:0 0 8px">Seules ces adresses peuvent recevoir un lien de connexion et entrer à la table.</p>
+  <form id="inv-form" class="flex"><input id="inv-mail" type="email" placeholder="adresse@exemple.fr" aria-label="Adresse e-mail à inviter" style="flex:1;min-width:180px" autocomplete="off"><button class="sm pri" type="submit">Inviter</button></form>
+  ${L.length?`<ul class="invl" style="list-style:none;margin:10px 0 0;padding:0">${L.map(x=>`<li class="flex" style="justify-content:space-between;padding:6px 0;border-top:1px solid #ffffff14"><span>${esc(x.email)} <span class="tag">${on(x.email)?'Inscrit':'Pas encore connecté'}</span></span><button class="sm" type="button" data-invdel="${esc(x.email)}">Retirer</button></li>`).join('')}</ul>`:'<p class="note">Aucun joueur invité pour l\'instant.</p>'}`}
+function invitesWire(){const el=$('#v-mj');
+  el.addEventListener('submit',async e=>{if(e.target.id!=='inv-form')return;e.preventDefault();const i=$('#inv-mail'),m=i.value.trim().toLowerCase();
+    if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)){toast('Adresse e-mail invalide.');return}
+    try{await w(db.doc('invites/'+m).set({email:m,t:Date.now()}));i.value='';toast(m+' est invité. Envoyez-lui l\'adresse du site.')}catch(err){}});
+  el.addEventListener('click',async e=>{const b=e.target.closest('[data-invdel]');if(!b)return;const m=b.dataset.invdel;try{await w(db.doc('invites/'+m).delete());toast(m+" n'est plus invité.")}catch(err){}})}
 /* ---- Version autonome (hors Claude) : Firebase Auth (lien e-mail) + Firestore + Storage ---- */
 function fbLogoutBtn(fn){if($('#logout'))return;const b=document.createElement('button');b.id='logout';b.type='button';b.className='sm';b.textContent='Se déconnecter';b.onclick=fn;$('#who').after(b)}
 async function fbStart(C){const V=C.sdk||'13.5.0',U='https://www.gstatic.com/firebasejs/'+V+'/';
   const [A,Au,F]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-auth.js'),import(U+'firebase-firestore.js')]);
   const app=A.initializeApp(C.config),auth=Au.getAuth(app);try{auth.languageCode='fr'}catch(e){}
   const fs=F.getFirestore(app),WL=window.__wl||{status(){},step2(){},close(){},mail:null};
-  const KEY='tdc-mail',href=location.href;
+  const KEY='tdc-mail',href=location.href,isMJmail=m=>(C.mj||[]).map(x=>String(x).toLowerCase()).includes(m);
+  const invited=async m=>{try{return(await F.getDoc(F.doc(fs,'invites/'+m))).exists()}catch(e){return false}};
   const finish=async mail=>{WL.status('Connexion…');try{await Au.signInWithEmailLink(auth,mail,href);localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname+location.hash)}
     catch(e){WL.status(e.code==='auth/invalid-action-code'?'Ce lien a expiré ou a déjà servi. Entrez votre adresse pour en recevoir un nouveau.':e.code==='auth/invalid-email'?"Cette adresse ne correspond pas au lien reçu.":'Connexion impossible ('+e.code+').',true);history.replaceState(null,'',location.pathname+location.hash);pendingLink=false}};
   let pendingLink=Au.isSignInWithEmailLink(auth,href);
   window.__tdcAuthSubmit=async mail=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){WL.status('Entrez une adresse e-mail valide.',true);return}
-    if(pendingLink){pendingLink=false;return finish(mail)}
+    mail=mail.toLowerCase();if(pendingLink){pendingLink=false;return finish(mail)}
+    if(!isMJmail(mail)&&!await invited(mail)){WL.status("Cette adresse n'est pas invitée à cette table. Demandez au MJ de vous inviter.",true);return}
     WL.status('Envoi du lien…');try{await Au.sendSignInLinkToEmail(auth,mail,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem(KEY,mail);
       WL.status('Lien envoyé à '+mail+'. Ouvrez-le depuis cet appareil pour entrer à la table. Pensez à regarder dans les indésirables.')}
     catch(e){WL.status(e.code==='auth/operation-not-allowed'?"La connexion par lien e-mail n'est pas activée dans Firebase.":e.code==='auth/quota-exceeded'?"Trop d'envois aujourd'hui, réessayez demain.":e.code==='auth/unauthorized-continue-uri'?"Ce site n'est pas autorisé dans Firebase (domaines autorisés).":"Échec de l'envoi ("+e.code+').',true)}};
   if(pendingLink){WL.step2();const m=localStorage.getItem(KEY);if(m){pendingLink=false;await finish(m)}else WL.status('Confirmez votre adresse e-mail pour terminer la connexion.')}
-  const u=await new Promise(res=>{const off=Au.onAuthStateChanged(auth,x=>{if(x){off();res(x)}})});
-  WL.close();const email=(u.email||'').toLowerCase(),mj=(C.mj||[]).map(x=>String(x).toLowerCase()).includes(email);
+  let u;for(;;){u=await new Promise(res=>{const off=Au.onAuthStateChanged(auth,x=>{if(x){off();res(x)}})});
+    const em=(u.email||'').toLowerCase();if(isMJmail(em)||await invited(em))break;
+    WL.step2();WL.status("L'adresse "+em+" n'est pas invitée à cette table. Demandez au MJ de vous inviter.",true);await Au.signOut(auth)}
+  WL.close();const email=(u.email||'').toLowerCase(),mj=isMJmail(email);
   const db=fbDB(F,fs);
   try{await db.doc('joueurs/'+u.uid).set({email,owner:u.uid,t:Date.now(),mj})}catch(e){console.warn('inscription',e)}
   let assets=null;if(mj&&C.config.storageBucket){try{const St=await import(U+'firebase-storage.js'),sto=St.getStorage(app);
@@ -909,7 +922,9 @@ function fbDB(F,fs){const enc=d=>{const o={_j:JSON.stringify(d??{})};if(d&&d.own
 
 async function boot(){let real=null;try{real=await window.claude?.use?.('db')}catch(e){}
   if(!real&&window.TDC_FIREBASE){try{const fb=await fbStart(window.TDC_FIREBASE);real=fb.db;user=fb.user;me=fb.uid;isMJ=fb.mj;realMJ=isMJ;assets=isMJ?fb.assets:null;
-      $('#who').textContent=(isMJ?'Maître du jeu · ':'')+fb.email;fbLogoutBtn(fb.logout);db=real}
+      $('#who').textContent=(isMJ?'Maître du jeu · ':'')+fb.email;fbLogoutBtn(fb.logout);db=real;fbMode=true;
+      if(isMJ){db.collection('invites').onSnapshot(s=>{S.invites=s.docs.map(d=>cl(d.data())).sort((a,b)=>(b.t||0)-(a.t||0));render()},()=>{});
+        db.collection('joueurs').onSnapshot(s=>{S.joueurs=s.docs.map(d=>cl(d.data()));render()},()=>{});invitesWire()}}
     catch(e){console.error(e);banner('Connexion impossible au serveur de la campagne ('+(e.code||e.message)+').');return}}
   else if(real){db=real;try{user=await window.claude.use('user')}catch(e){}try{me=(await user?.id?.())||'anon'}catch(e){}try{isMJ=!!(await user?.canEdit?.())}catch(e){}realMJ=isMJ;if(isMJ){try{assets=await window.claude.use('assets')}catch(e){}}
     try{const p=await user?.me?.();if(p?.name)$('#who').textContent=(isMJ?'Maître du jeu · ':'')+p.name}catch(e){}if(!$('#who').textContent&&isMJ)$('#who').textContent='Maître du jeu';
