@@ -20,7 +20,7 @@ Sans configuration, `web/index.html` tourne en aperçu local (rien n'est enregis
 
 1. **Projet** : sur https://supabase.com, créer un projet (région Europe, par exemple Paris ou Francfort).
 2. **Base** : SQL Editor > New query. Coller `supabase/schema.sql` après y avoir remplacé les deux `adresse-du-mj@exemple.fr` par l'e-mail du MJ, puis Run.
-3. **Clés** : Project Settings > API (ou bouton « Connect ») : copier l'URL du projet et la clé publique (`anon` / `publishable`) dans `web/supabase-config.js`, avec l'e-mail du MJ. Ne jamais y mettre la clé `service_role` / `secret`.
+3. **Clés** : Project Settings > API (ou bouton « Connect ») : copier l'URL du projet et la clé publique (`anon` / `publishable`) dans `web/supabase-config.js`. L'e-mail du MJ n'est que dans la base (étape 2), il n'apparaît pas sur le site. Ne jamais y mettre la clé `service_role` / `secret`.
 4. **Envoi des e-mails** : le service d'e-mail intégré de Supabase n'envoie qu'aux membres de l'équipe du projet, avec un très petit quota. Pour les joueurs, brancher un SMTP gratuit (par exemple Brevo, 300 e-mails/jour) dans Authentication > Emails > SMTP Settings.
 5. **Hébergement** : sur https://netlify.com, « Add new site » > « Import from GitHub » > ce dépôt. Netlify lit `netlify.toml` (dossier `web`, aucune commande de build). Le site obtient une adresse du type `https://<nom>.netlify.app`.
 6. **Adresse du site** : Supabase > Authentication > URL Configuration : mettre l'adresse Netlify dans « Site URL » et dans « Redirect URLs ».

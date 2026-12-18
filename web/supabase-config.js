@@ -1,10 +1,8 @@
 // Configuration Supabase de la version autonome.
-// 1. Tableau de bord Supabase > Project Settings > API (ou bouton « Connect ») : copiez l'URL du projet
-//    et la clé publique « anon » (ou « publishable »). Ne mettez JAMAIS la clé « service_role » / « secret » ici.
-// 2. Mettez l'adresse e-mail du MJ dans mj (la même que dans supabase/schema.sql).
-(function(){
-  var url = "https://A_REMPLACER.supabase.co";
-  var key = "A_REMPLACER";
-  var mj = ["adresse-du-mj@exemple.fr"];
-  if (key !== "A_REMPLACER") window.TDC_SUPABASE = { url: url, key: key, mj: mj };
-})();
+// URL du projet et clé publique (« publishable » / « anon ») : Project Settings > API.
+// Ne mettez JAMAIS la clé « service_role » / « secret » ici.
+// L'e-mail du MJ n'est pas ici : il est seulement dans la base (supabase/schema.sql).
+window.TDC_SUPABASE = {
+  url: "https://mdnigunsvyjhjtikmlwc.supabase.co",
+  key: "sb_publishable_hBhD-0vGkjXvFOxdLK6yhg_8MMFb-FQ"
+};

@@ -19,6 +19,8 @@ language sql stable as $$
   select lower(coalesce(auth.jwt() ->> 'email', '')) = any (array['adresse-du-mj@exemple.fr'])
 $$;
 
+grant execute on function public.mj() to authenticated;  -- la page demande « suis-je MJ ? »
+
 create or replace function public.est_invite(e text) returns boolean
 language sql stable security definer set search_path = public as $$
   select lower(e) = any (array['adresse-du-mj@exemple.fr'])
