@@ -12,6 +12,9 @@ create table if not exists public.docs (
 );
 create index if not exists docs_col_t on public.docs (col, t);
 alter table public.docs enable row level security;
+-- Accès de la page à la table (les droits fins sont dans les règles plus bas).
+-- Nécessaire : les nouveaux projets Supabase ne donnent plus ces droits automatiquement.
+grant select, insert, update, delete on public.docs to authenticated;
 
 -- 2. Qui est MJ, qui est invité
 create or replace function public.mj() returns boolean
