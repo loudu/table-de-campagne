@@ -30,5 +30,5 @@ Après chaque modification de `table_de_campagne.html`, relancer `./scripts/buil
 ## Bon à savoir
 
 - Un projet Supabase gratuit se met en pause après une semaine sans activité ; on le relance d'un clic dans le tableau de bord (les données sont conservées).
-- Le lien de connexion doit être ouvert sur le même appareil et le même navigateur que celui où l'adresse a été saisie.
+- Le lien de connexion peut être ouvert sur n'importe quel appareil ; il remplace la session déjà ouverte dans ce navigateur.
 - Les données de l'artifact claude.ai ne sont pas copiées automatiquement.
