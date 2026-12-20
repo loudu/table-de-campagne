@@ -143,6 +143,38 @@ tr.det td{background:var(--soft);font-size:15px}tr.det p{margin:4px 0}
 .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .stones{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,var(--paper))}
 .cap:last-child{border-bottom:0;padding-bottom:0}
+/* atelier et coffre (v55) */
+.atl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px}
+.atcol{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0c0d0f;display:flex;flex-direction:column;max-height:560px}
+.atcol .atsr{padding:8px;border-bottom:1px solid var(--line)}.atcol .atsr input{width:100%}
+.atcol .atls{overflow:auto}
+.atsub{margin:0;padding:8px 12px 4px;font:600 11px Cinzel,serif;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.atls button{display:flex;justify-content:space-between;gap:6px;width:100%;text-align:left;border:0;border-bottom:1px solid #191b1f;border-radius:0;background:none;box-shadow:none;padding:8px 12px;font-size:15px;color:var(--ink);font-weight:400}
+.atls button.on{background:#1a1c20;box-shadow:inset 3px 0 0 var(--forest)}
+.atls .hid{opacity:.45}
+.rar{font:600 11px Cinzel,serif;letter-spacing:.1em}.rar.c{color:#9a9ea6}.rar.p{color:var(--river)}.rar.r{color:#d8b4f0}
+.atp{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:radial-gradient(ellipse at 70% 0%,#17191d,var(--paper) 70%);display:grid;gap:10px;align-content:start}
+.atp h4{font:400 26px/1.1 "Eagle Lake",serif;margin:0;color:#f0f1f3}
+.attags{display:flex;gap:6px;flex-wrap:wrap}
+.attags span{border:1px solid #3d5470;color:var(--river);border-radius:999px;padding:1px 9px;font-size:13px}
+.attags span.mo{border-color:#3e5a3d;color:var(--forest)}
+.atwho{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.atwho>div{border:1px solid #2a2c31;border-radius:10px;padding:8px;font-size:14px}
+.atwho b{font:400 15px "Eagle Lake",serif;display:block}
+.atq{display:flex;align-items:center;gap:6px;margin-top:4px}.atq button{min-width:28px;padding:2px 8px}
+.atshop{border-top:1px dashed #2e3136;padding-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.atform{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.atform label{font-size:13px;color:var(--mute);display:grid;gap:3px}
+.chest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chestbox{border:1px solid #c0c5cc55;border-radius:12px;padding:12px;background:radial-gradient(ellipse at 50% 0%,#1d2024,#0b0c0e 70%);min-height:150px}
+.tok{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;border:1px solid #4a4d53;background:#131519;font-size:14px;cursor:grab;color:var(--ink);font-weight:400;box-shadow:none}
+.tok.sel{border-color:var(--gold);box-shadow:0 0 0 2px #c0c5cc44}.tok.ing{border-color:#3e5a3d}
+.tok small{color:var(--mute)}
+.bags{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.bag{border:1px dashed #3a3d43;border-radius:12px;padding:10px;min-height:76px;background:#0e0f12;text-align:left;color:var(--ink);font-weight:400;box-shadow:none;display:block}
+.bag.hot{border-color:var(--gold);background:#16181c}.bag b{font:400 16px "Eagle Lake",serif;display:block}
+.shopl{display:grid;gap:6px;margin-top:6px}.shopl h4{margin:6px 0 0;font:400 15px "Eagle Lake",serif;color:var(--mute)}
+.shopl .row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #1b1d21;padding:4px 0}
+@media(max-width:700px){.atl,.chest{grid-template-columns:minmax(0,1fr)}.atcol{max-height:260px}}
 /* grimoire des techniques et recettes (v53) */
 .grim{display:grid;grid-template-columns:220px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:300px;background:var(--paper)}
 .grl{background:#0c0d0f;border-right:1px solid var(--line);display:flex;flex-direction:column}
@@ -381,7 +413,7 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 54</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 55</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -468,7 +500,7 @@ function memDB(){const docs=new Map(),subs=new Set();const ping=()=>subs.forEach
   const col=(c,q={})=>({path:c,orderBy:(o,d)=>col(c,{...q,o,d}),limit:l=>col(c,{...q,l}),doc:id=>doc(c+'/'+(id||rid())),add:async d=>{const r=doc(c+'/'+rid());await r.set(d);return r},get:async()=>list(c,q),onSnapshot:f=>{const h=()=>f(list(c,q));subs.add(h);h();return()=>subs.delete(h)}});
   return{doc,collection:c=>col(c)}}
 let autoMode=false,realMJ=false,db=null,user=null,assets=null,me='local',isMJ=false,local=false,readOnly=false;
-const S={pj:{},scene:{},combat:null,rolls:[],scenes:[],best:[],pnj:[],dial:{},codex:[],cnotes:{}};
+const S={items:[],coffre:{},boutique:{},pj:{},scene:{},combat:null,rolls:[],scenes:[],best:[],pnj:[],dial:{},codex:[],cnotes:{}};
 const ui={view:'joueurs',sel:null,prep:{no:null,mon:[]},attack:null,endXP:null,filter:'',open:{},pnjEdit:null,cxf:'tous',dlg:null,dlgT:0,pnjDel:null,mjNew:false,mjDel:null,newPJ:false,delAsk:false,sound:false};
 try{ui.sel=localStorage.getItem('tc-sel')}catch(e){}
 /* les données reçues de la base sont figées : on travaille toujours sur une copie */
@@ -562,7 +594,7 @@ function sheetHTML(id){const c=S.pj[id],d=calc(c),k=d.k,st=c.st||{};const nx=d.N
   ${capsHTML(id,c,d)}
   <div class="card sec inv"><div class="flex" style="justify-content:space-between"><h3>Sac</h3><span class="note ${invW>d.sac/2?'danger':''}">${invW.toFixed(1)} kg sur ${d.sac} kg${invW>d.sac/2?' · encombré : −3 m, désavantage en discrétion':''}</span></div>
    <div class="scroll"><table><thead><tr><th>Objet</th><th class="n">Qté</th><th class="n">kg</th><th></th></tr></thead><tbody>${(c.inv||[]).map((it,i)=>`<tr><td>${esc(it.n)}${it.e?`<div class="note">${esc(it.e)}</div>`:''}</td><td class="n"><input class="q" type="number" min="0" data-invq="${i}" value="${+it.q||0}"></td><td class="n">${(+it.p||0)}</td><td class="n"><button class="sm" data-invuse="${i}">Utiliser</button> <button class="sm red" data-invdel="${i}" aria-label="Retirer">×</button></td></tr>`).join('')||'<tr><td colspan="4" class="note">Sac vide.</td></tr>'}</tbody></table></div>
-   <div class="flex"><select id="inv-pick" aria-label="Objet du catalogue"><option value="">Catalogue…</option>${OBJ.map((o,i)=>`<option value="${i}">${esc(o[0])}</option>`).join('')}</select><input id="inv-free" placeholder="ou objet libre" style="width:160px"><button class="sm" data-act="invadd">Ajouter</button></div></div>
+   <div class="flex"><select id="inv-pick" aria-label="Objet du catalogue"><option value="">Catalogue…</option>${OBJ.map((o,i)=>`<option value="${i}">${esc(o[0])}</option>`).join('')}</select><input id="inv-free" placeholder="ou objet libre" style="width:160px"><button class="sm" data-act="invadd">Ajouter</button></div>${shopHTML(c)}</div>
   <div class="card sec"><h3>Notes</h3><textarea id="f-notes" placeholder="Histoire, sorts, quêtes, alliés…">${esc(c.notes||'')}</textarea></div>
   <div class="flex" style="justify-content:flex-end">${ui.delAsk?`<span class="danger">Supprimer définitivement cette fiche ?</span><button class="red pri" data-act="delyes">Oui, supprimer</button><button data-act="delno">Non</button>`:`<button class="red" data-act="del">Supprimer la fiche</button>`}</div>
   </div>`}
@@ -649,7 +681,8 @@ $('#v-joueurs').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.pip){const i=+b.dataset.pip,u=+c.resU||0;savePJ(id,{resU:i<u?i:i+1}).then(render).catch(()=>{});render()}
   if(a==='rest'){savePJ(id,{pv:d.pvMax,pvt:0,resU:0}).then(render).catch(()=>{});toast('Repos long : PV et ressources restaurés')}
   if(b.dataset.invdel){const inv=[...(c.inv||[])];inv.splice(+b.dataset.invdel,1);savePJ(id,{inv}).then(render).catch(()=>{});render()}
-  if(b.dataset.invuse){const i=+b.dataset.invuse,inv=[...(c.inv||[])],it=inv[i];if(!it||!(+it.q))return;inv[i]={...it,q:it.q-1};const m=/(\d+)d(\d+)(?:\+(\d+))? PV$/.exec(it.e||'');
+  if(b.dataset.buy!=null){const it=(S.boutique.items||[])[+b.dataset.buy];if(!it)return;const po=+c.po||0;if(po<it.prix)return toast(`Pas assez d'or : ${it.n} coûte ${it.prix} po.`);const inv=[...(c.inv||[])],ix=inv.findIndex(x=>x.n.toLowerCase()===it.n.toLowerCase());if(ix>=0)inv[ix]={...inv[ix],q:(+inv[ix].q||0)+1};else inv.push({n:it.n,e:it.e||'',q:1,p:+it.kg||0});savePJ(id,{inv,po:Math.round((po-it.prix)*100)/100}).then(render).catch(()=>{});toast(`${it.n} acheté chez ${it.chez}.`);return render()}
+   if(b.dataset.invuse){const i=+b.dataset.invuse,inv=[...(c.inv||[])],it=inv[i];if(!it||!(+it.q))return;inv[i]={...it,q:it.q-1};const m=/(\d+)d(\d+)(?:\+(\d+))? PV$/.exec(it.e||'');
     savePJ(id,{inv:inv.filter(x=>+x.q>0)}).catch(()=>{});if(m){postRoll(c.nom,it.n,+m[1],+m[2],+(m[3]||0)).then(r=>{if(/temporaires/.test(it.e))savePJ(id,{pvt:r.total}).then(render);else hurtPJ(id,-r.total)})}else toast(`${it.n} utilisé`);render()}
   if(b.dataset.grt){ui.grT=b.dataset.grt;ui.grS=null;ui.capT=null;return render()}
    if(b.dataset.grs){ui.grS=b.dataset.grs;ui.capT=null;return render()}
@@ -673,11 +706,101 @@ $('#v-joueurs').addEventListener('click',e=>{const b=e.target.closest('button');
 
 /* ---------- Vue MJ ---------- */
 function allMon(){return[...FORET,...S.best.map(m=>({...m,perso:true}))]}
+/* ---------- Atelier (objets et ingrédients) et coffre à butin ---------- */
+const itemSlug=n=>String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||rid();
+const cap1=t=>t?t[0].toUpperCase()+t.slice(1):t;
+const splitIng=t=>String(t||'').split(/,|\bet\b|;/).map(x=>x.trim().replace(/^(un|une|des|du|de la|de l')\s+/i,'')).filter(x=>x&&x.length<40).map(cap1);
+function baseItems(){const m=new Map(),add=(o)=>{const k=itemSlug(o.n);if(!m.has(k))m.set(k,{id:k,base:true,r:'c',prix:0,kg:0,e:'',orig:'',...o})};
+  OBJ.forEach(o=>{const p=PIER.find(x=>x.n===o[0]);add({n:o[0],k:'obj',e:o[1],kg:o[2],prix:p?p.prix:0,r:p&&p.pw>=3?'p':'c'})});
+  allMon().forEach(mo=>splitIng(mo.butin).forEach(n=>add({n,k:'ing',kg:.05})));
+  PIER.forEach(p=>splitIng(p.ing).forEach(n=>add({n,k:'ing',kg:.05})));
+  return m}
+function allItems(){const m=baseItems();for(const it of S.items||[])m.set(it.id,{...(m.get(it.id)||{}),...it,base:m.has(it.id)&&!it.custom});return[...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'fr'))}
+const RAR={c:'Commun',p:'Peu commun',r:'Rare'};
+function itemFrom(x){return allMon().filter(mo=>splitIng(mo.butin).some(n=>n.toLowerCase()===x.n.toLowerCase())).map(mo=>mo.nom)}
+function itemUses(x){const n=x.n.toLowerCase();return PIER.filter(p=>splitIng(p.ing).some(i=>i.toLowerCase()===n)).map(p=>p.n)}
+function qtyOf(c,n){const it=(c.inv||[]).find(x=>String(x.n).toLowerCase()===n.toLowerCase());return it?(+it.q||0):0}
+function addInv(id,it,dq){const c=S.pj[id];if(!c)return Promise.resolve();const inv=[...(c.inv||[])],ix=inv.findIndex(x=>String(x.n).toLowerCase()===it.n.toLowerCase());
+  if(ix>=0){const q=(+inv[ix].q||0)+dq;if(q<=0)inv.splice(ix,1);else inv[ix]={...inv[ix],q}}else if(dq>0)inv.push({n:it.n,e:it.k==='ing'?'Ingrédient':(it.e||''),q:dq,p:+it.kg||0});
+  return savePJ(id,{inv})}
+function saveItem(x,patch){const {id,base,...rest}=x;return w(db.doc('mj/data/items/'+id).set({...rest,...patch,custom:!base}))}
+function syncShop(){const items=allItems().filter(x=>x.vente&&x.vente.on&&!x.hidden).map(x=>({n:x.n,e:x.k==='ing'?'Ingrédient':(x.e||''),k:x.k,kg:+x.kg||0,prix:+(x.vente.prix??x.prix)||0,chez:x.vente.chez||'Marchand'}));return w(db.doc('session/boutique').set({items,t:Date.now()})).catch(()=>{})}
+function atelierHTML(){const L=allItems(),q=(ui.atQ||'').toLowerCase(),F=L.filter(x=>!q||x.n.toLowerCase().includes(q));
+  const x=ui.atNew?null:(L.find(y=>y.id===ui.atS)||F.find(y=>y.k==='ing')||F[0]);
+  const li=y=>`<button type="button" class="${x&&y.id===x.id?'on':''} ${y.hidden?'hid':''}" data-ats="${esc(y.id)}"><span>${esc(y.n)}</span><span class="rar ${y.r||'c'}">${y.r&&y.r!=='c'?RAR[y.r][0]:''}${y.vente&&y.vente.on?' 🪙':''}</span></button>`;
+  const ing=F.filter(y=>y.k==='ing'),obj=F.filter(y=>y.k!=='ing');
+  let page;
+  if(ui.atNew||ui.atEdit){const e=ui.atNew?{n:'',k:'ing',r:'c',e:'',orig:'',prix:0,kg:.05}:x;
+    page=`<form class="atp" id="atform"><h4>${ui.atNew?'Nouvel objet ou ingrédient':'Modifier '+esc(e.n)}</h4><div class="atform">
+    <label>Nom<input id="at-n" value="${esc(e.n)}" required ${ui.atEdit&&e.base?'readonly':''}></label>
+    <label>Type<select id="at-k"><option value="ing" ${e.k==='ing'?'selected':''}>Ingrédient</option><option value="obj" ${e.k!=='ing'?'selected':''}>Objet</option></select></label>
+    <label>Rareté<select id="at-r">${Object.entries(RAR).map(([k,v])=>`<option value="${k}" ${(e.r||'c')===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label>Prix (po)<input id="at-p" type="number" min="0" step="0.1" value="${+e.prix||0}"></label>
+    <label>Poids (kg)<input id="at-w" type="number" min="0" step="0.05" value="${+e.kg||0}"></label></div>
+    <label class="note">Effet<input id="at-e" value="${esc(e.e||'')}" style="width:100%" placeholder="Ce que fait l'objet"></label>
+    <label class="note">Provenance<input id="at-o" value="${esc(e.orig||'')}" style="width:100%" placeholder="Lieu, marchand, créature…"></label>
+    <div class="flex"><button class="sm pri" type="submit">Enregistrer</button><button class="sm" type="button" data-act="atcancel">Annuler</button></div></form>`}
+  else if(x){const from=itemFrom(x),uses=itemUses(x),pjs=Object.keys(S.pj),tot=pjs.reduce((a,id)=>a+qtyOf(S.pj[id],x.n),0),v=x.vente||{};
+    page=`<article class="atp" aria-live="polite"><span class="rar ${x.r||'c'}">${x.k==='ing'?'INGRÉDIENT':'OBJET'} · ${(RAR[x.r||'c']).toUpperCase()}${+x.prix?' · '+x.prix+' PO':''}${+x.kg?' · '+x.kg+' KG':''}${x.hidden?' · MASQUÉ':''}</span><h4>${esc(x.n)}</h4>
+    ${x.e?`<p style="margin:0">${esc(x.e)}</p>`:''}
+    <div class="attags"><span class="note" style="border:0;padding:0;color:var(--mute)">Provenance :</span>${from.map(n=>`<span class="mo">${esc(n)}</span>`).join('')}${x.orig?`<span class="mo">${esc(x.orig)}</span>`:''}${!from.length&&!x.orig?'<span class="note" style="border:0;padding:0">non précisée</span>':''}</div>
+    ${x.k==='ing'?`<div class="attags"><span class="note" style="border:0;padding:0;color:var(--mute)">Sert à :</span>${uses.map(n=>`<span>${esc(n)}</span>`).join('')||'<span class="note" style="border:0;padding:0">aucune pierre pour l\'instant</span>'}</div>`:''}
+    <div><span class="note">Dans les sacs (${tot})</span><div class="atwho">${pjs.map(id=>`<div><b>${esc(S.pj[id].nom)}</b><span class="note">${esc(S.pj[id].classe||'')}</span><div class="atq"><button class="sm" type="button" data-atq="-1" data-pj="${esc(id)}" aria-label="Retirer à ${esc(S.pj[id].nom)}">−</button><span>${qtyOf(S.pj[id],x.n)}</span><button class="sm" type="button" data-atq="1" data-pj="${esc(id)}" aria-label="Donner à ${esc(S.pj[id].nom)}">+</button></div></div>`).join('')||'<p class="note">Aucun personnage.</p>'}</div></div>
+    <div class="atshop"><label class="flex" style="gap:6px"><input type="checkbox" id="at-von" ${v.on?'checked':''}> En vente chez</label><input id="at-vchez" list="at-mlist" value="${esc(v.chez||'')}" placeholder="Herboriste, forgeron…" style="width:170px"><datalist id="at-mlist">${[...new Set(allItems().map(y=>y.vente&&y.vente.chez).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist><span>à</span><input id="at-vprix" type="number" min="0" step="0.1" value="${+(v.prix??x.prix)||0}" style="width:80px"> po<button class="sm" type="button" data-act="atvente">Enregistrer la vente</button></div>
+    <div class="flex"><button class="sm" type="button" data-act="atedit">Modifier</button><button class="sm" type="button" data-act="atchest">Mettre dans le coffre</button><span style="flex:1"></span>${x.base?`<button class="sm" type="button" data-act="athide">${x.hidden?'Réafficher':'Masquer'}</button>`:`<button class="sm red" type="button" data-act="atdel">Supprimer</button>`}</div></article>`}
+  else page=`<article class="atp"><p class="note">Aucun résultat.</p></article>`;
+  return `<div class="flex" style="justify-content:space-between"><h2>Atelier</h2><button class="sm pri" type="button" data-act="atnew">+ Nouveau</button></div>
+  <div class="atl"><div class="atcol"><div class="atsr"><input id="at-q" placeholder="Rechercher…" value="${esc(ui.atQ||'')}" aria-label="Rechercher un objet ou un ingrédient"></div><div class="atls">${ing.length?`<p class="atsub">Ingrédients (${ing.length})</p>${ing.map(li).join('')}`:''}${obj.length?`<p class="atsub">Objets (${obj.length})</p>${obj.map(li).join('')}`:''}</div></div>${page}</div>`}
+function lootToChest(down){if(!down.length)return;const items=[...((S.coffre||{}).items||[])],add=(n,q)=>{const i=items.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());if(i>=0)items[i]={...items[i],q:items[i].q+q};else items.push({n,q})};
+  for(const x of down){const mo=allMon().find(m=>m.nom===x.base);splitIng(mo&&mo.butin).forEach(n=>add(n,1))}
+  S.coffre={...(S.coffre||{}),items};w(db.doc('mj/coffre').set(S.coffre)).catch(()=>{})}
+function coffreHTML(){const C=S.coffre||{},items=C.items||[],L=allItems(),pjs=Object.keys(S.pj);
+  return `<div class="flex" style="justify-content:space-between"><h2>Coffre à butin</h2><span class="note">Se remplit du butin des créatures vaincues à la fin d'un combat.</span></div>
+  <div class="chest"><div class="chestbox"><div>${items.length?items.map((t,i)=>{const it=L.find(y=>y.n.toLowerCase()===t.n.toLowerCase());return `<button type="button" class="tok ${it&&it.k==='ing'?'ing':''} ${ui.coSel===i?'sel':''}" draggable="true" data-cotok="${i}" aria-pressed="${ui.coSel===i}">${esc(t.n)} <small>×${t.q}</small></button>`}).join(''):'<p class="note" style="margin:0 0 8px">Le coffre est vide.</p>'}</div>
+    <div class="flex" style="margin-top:6px">🪙 <input id="co-po" type="number" min="0" value="${+C.po||0}" style="width:90px" aria-label="Pièces d'or dans le coffre"> po <button class="sm" type="button" data-act="cosplit" ${+C.po&&pjs.length?'':'disabled'}>Partager entre ${pjs.length}</button></div>
+    <div class="flex" style="margin-top:6px"><select id="co-add" aria-label="Ajouter au coffre"><option value="">Ajouter au coffre…</option>${L.filter(y=>!y.hidden).map(y=>`<option value="${esc(y.id)}">${esc(y.n)}</option>`).join('')}</select><button class="sm" type="button" data-act="coadd">Ajouter</button>${items.length?'<button class="sm" type="button" data-act="coclear">Vider</button>':''}</div></div>
+  <div><div class="bags">${pjs.map(id=>`<button type="button" class="bag" data-cobag="${esc(id)}"><b>${esc(S.pj[id].nom)}</b><span class="note">${esc(S.pj[id].classe||'')} · ${+S.pj[id].po||0} po</span></button>`).join('')||'<p class="note">Aucun personnage.</p>'}</div>
+  <p class="note">${ui.coSel!=null&&items[ui.coSel]?`Cliquez sur un sac pour donner « ${esc(items[ui.coSel].n)} ».`:'Choisissez un objet du coffre puis un sac, ou faites-le glisser.'}</p></div></div>`}
+function shopHTML(c){const L=(S.boutique&&S.boutique.items)||[];if(!L.length)return '';const by={};L.forEach((x,i)=>{(by[x.chez]=by[x.chez]||[]).push([x,i])});
+  return `<details ${ui.shopOpen?'open':''} data-shop><summary style="font-size:15px">Marchands (${L.length})</summary><div class="shopl">${Object.entries(by).map(([ch,arr])=>`<h4>${esc(ch)}</h4>${arr.map(([x,i])=>`<div class="row"><span>${esc(x.n)}${x.e&&x.e!=='Ingrédient'?` <span class="note">${esc(x.e)}</span>`:x.k==='ing'?' <span class="note">ingrédient</span>':''}</span><span class="flex" style="gap:6px"><b>${x.prix} po</b><button class="sm" data-buy="${i}" ${(+c.po||0)<x.prix?'disabled':''}>Acheter</button></span></div>`).join('')}`).join('')}</div></details>`}
+function coGive(i,id){const C=S.coffre||{},items=[...(C.items||[])],t=items[i];if(!t||!S.pj[id])return;const it=allItems().find(y=>y.n.toLowerCase()===t.n.toLowerCase())||{n:t.n,k:'obj',e:'',kg:0};
+  items.splice(i,1);ui.coSel=null;S.coffre={...C,items};w(db.doc('mj/coffre').set(S.coffre)).catch(()=>{});addInv(id,it,t.q).then(render).catch(()=>{});toast(`${t.n} ×${t.q} donné à ${S.pj[id].nom}.`);render()}
+$('#v-mj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,L=allItems(),x=L.find(y=>y.id===ui.atS)||null;
+  if(b.dataset.ats){ui.atS=b.dataset.ats;ui.atNew=false;ui.atEdit=false;return render()}
+  if(a==='atnew'){ui.atNew=true;ui.atEdit=false;return render()}
+  if(a==='atcancel'){ui.atNew=false;ui.atEdit=false;return render()}
+  const cur=x||(()=>{const el=$('#atelier .atls button.on');return el?L.find(y=>y.id===el.dataset.ats):null})();
+  if(a==='atedit'&&cur){ui.atS=cur.id;ui.atEdit=true;return render()}
+  if(b.dataset.atq&&cur){addInv(b.dataset.pj,cur,+b.dataset.atq).then(render).catch(()=>{});return render()}
+  if(a==='atvente'&&cur){const on=$('#at-von').checked,chez=$('#at-vchez').value.trim()||'Marchand',prix=+$('#at-vprix').value||0;cur.vente={on,chez,prix};
+    const ix=S.items.findIndex(y=>y.id===cur.id);const doc={...cur};if(ix>=0)S.items[ix]=doc;else S.items.push(doc);saveItem(cur,{vente:{on,chez,prix}}).then(syncShop).catch(()=>{});toast(on?`${cur.n} en vente chez ${chez} à ${prix} po.`:`${cur.n} retiré de la vente.`);return render()}
+  if(a==='athide'&&cur){const h=!cur.hidden;const ix=S.items.findIndex(y=>y.id===cur.id);if(ix>=0)S.items[ix]={...S.items[ix],hidden:h};else S.items.push({...cur,hidden:h});saveItem(cur,{hidden:h}).then(syncShop).catch(()=>{});return render()}
+  if(a==='atdel'&&cur){S.items=S.items.filter(y=>y.id!==cur.id);ui.atS=null;w(db.doc('mj/data/items/'+cur.id).delete()).then(syncShop).catch(()=>{});return render()}
+  if(a==='atchest'&&cur){const items=[...((S.coffre||{}).items||[])],i=items.findIndex(t=>t.n.toLowerCase()===cur.n.toLowerCase());if(i>=0)items[i]={...items[i],q:items[i].q+1};else items.push({n:cur.n,q:1});S.coffre={...(S.coffre||{}),items};w(db.doc('mj/coffre').set(S.coffre)).catch(()=>{});toast(cur.n+' ajouté au coffre.');return render()}
+  if(b.dataset.cotok!=null){const i=+b.dataset.cotok;ui.coSel=ui.coSel===i?null:i;return render()}
+  if(b.dataset.cobag&&ui.coSel!=null)return coGive(ui.coSel,b.dataset.cobag);
+  if(a==='coadd'){const id=$('#co-add').value,it=L.find(y=>y.id===id);if(!it)return;const items=[...((S.coffre||{}).items||[])],i=items.findIndex(t=>t.n.toLowerCase()===it.n.toLowerCase());if(i>=0)items[i]={...items[i],q:items[i].q+1};else items.push({n:it.n,q:1});S.coffre={...(S.coffre||{}),items};w(db.doc('mj/coffre').set(S.coffre)).catch(()=>{});return render()}
+  if(a==='coclear'){S.coffre={...(S.coffre||{}),items:[]};ui.coSel=null;w(db.doc('mj/coffre').set(S.coffre)).catch(()=>{});return render()}
+  if(a==='cosplit'){const pjs=Object.keys(S.pj),po=+(S.coffre||{}).po||0;if(!pjs.length||!po)return;const each=Math.floor(po/pjs.length);if(!each)return toast('Pas assez de pièces pour tout le monde.');pjs.forEach(id=>savePJ(id,{po:(+S.pj[id].po||0)+each}).catch(()=>{}));S.coffre={...(S.coffre||{}),po:po-each*pjs.length};w(db.doc('mj/coffre').set(S.coffre)).catch(()=>{});toast(`${each} po donnés à chacun.`);return render()}});
+$('#v-mj').addEventListener('change',e=>{const t=e.target;if(t.id==='co-po'){S.coffre={...(S.coffre||{}),po:Math.max(0,+t.value||0)};w(db.doc('mj/coffre').set(S.coffre)).catch(()=>{})}});
+$('#v-mj').addEventListener('input',e=>{const t=e.target;if(t.id==='at-q'){ui.atQ=t.value;const pos=t.selectionStart;const el=$('#atelier');if(el){el.innerHTML=atelierHTML();const n=$('#at-q');n.focus();n.setSelectionRange(pos,pos)}}});
+$('#v-mj').addEventListener('submit',e=>{if(e.target.id!=='atform')return;e.preventDefault();const n=$('#at-n').value.trim();if(!n)return;const L=allItems();
+  const ex=ui.atEdit?L.find(y=>y.id===ui.atS):null,id=ex?ex.id:itemSlug(n);if(!ex&&L.some(y=>y.id===id))return toast('Ce nom existe déjà dans l\'atelier.');
+  const data={n:ex&&ex.base?ex.n:n,k:$('#at-k').value,r:$('#at-r').value,prix:+$('#at-p').value||0,kg:+$('#at-w').value||0,e:$('#at-e').value.trim(),orig:$('#at-o').value.trim()};
+  const it=ex||{id,base:false};const ix=S.items.findIndex(y=>y.id===id);const full={...(ex||{}),...data,id};if(ix>=0)S.items[ix]=full;else S.items.push(full);
+  saveItem({...it,...data},{}).then(()=>{if(full.vente&&full.vente.on)syncShop()}).catch(()=>{});ui.atS=id;ui.atNew=false;ui.atEdit=false;render()});
+$('#v-mj').addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('[data-cotok]');if(t)e.dataTransfer.setData('text/plain',t.dataset.cotok)});
+$('#v-mj').addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('[data-cobag]');if(b){e.preventDefault();b.classList.add('hot')}});
+$('#v-mj').addEventListener('dragleave',e=>{const b=e.target.closest&&e.target.closest('[data-cobag]');if(b)b.classList.remove('hot')});
+$('#v-mj').addEventListener('drop',e=>{const b=e.target.closest&&e.target.closest('[data-cobag]');if(!b)return;e.preventDefault();const i=e.dataTransfer.getData('text/plain');if(i!=='')coGive(+i,b.dataset.cobag)});
+$('#v-joueurs').addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details[data-shop]'))ui.shopOpen=e.target.open},true);
 function renderMJ(){const el=$('#v-mj');if(!isMJ)return;if(editing(el)){ui.mjDirty=true;return}ui.mjDirty=false;
   const ids=Object.keys(S.pj);if(!ui.prep.no)ui.prep.no=new Set();const inc=ids.filter(i=>!ui.prep.no.has(i));
   const cb=S.combat&&S.combat.actif?S.combat:null;
   el.innerHTML=`<div class="mjgrid"><div class="sec">
    <div class="card sec">${cb?combatHTML(cb):prepHTML(ids)}</div>
+   <div class="card sec" id="coffre">${coffreHTML()}</div>
+   <div class="card sec" id="atelier">${atelierHTML()}</div>
    <div class="card sec"><div class="flex" style="justify-content:space-between"><h2>Le groupe</h2><div class="flex"><input id="g-xp" type="number" min="0" placeholder="XP" style="width:90px" data-keep><button class="sm blue" data-act="xpeach">Donner à chacun</button><button class="sm" data-act="xpsplit">Partager</button><button class="sm" data-act="restall">Repos long pour tous</button><button class="sm pri" data-act="mjnew">+ Personnage</button></div></div>
     ${ui.mjNew?`<form id="mjnewpj" class="flex res"><input id="mn-nom" placeholder="Nom" required style="width:160px"><select id="mn-classe" aria-label="Classe">${Object.keys(CL).map(k=>`<option>${k}</option>`).join('')}</select><input id="mn-joueur" placeholder="Joueur (facultatif)" style="width:160px"><button class="sm pri" type="submit">Créer</button><button class="sm" type="button" data-act="mjnewno">Annuler</button></form>`:''}
     ${ids.length?`<div class="scroll"><table><thead><tr><th>Personnage</th><th class="n">Niv.</th><th>PV</th><th class="n">Déf</th><th class="n">Att.</th><th class="n">XP</th><th></th></tr></thead><tbody>${ids.map(id=>{const c=S.pj[id],d=calc(c);return `<tr><td><b>${esc(c.nom)}</b><div class="note">${esc(c.classe)}${c.joueur?' · '+esc(c.joueur):''}</div></td><td class="n">${d.N}</td><td style="min-width:120px">${+c.pv} / ${d.pvMax}${bar(+c.pv,d.pvMax)}</td><td class="n">${d.def}</td><td class="n">${sg(d.atk)}</td><td class="n">${+c.xp||0}</td><td class="n" style="white-space:nowrap"><button class="sm red" data-hurt="${esc(id)}" data-n="1">−1</button> <button class="sm" data-hurt="${esc(id)}" data-n="-1">+1</button> ${ui.mjDel===id?`<button class="sm red pri" data-mjdelyes="${esc(id)}">Supprimer ?</button> <button class="sm" data-act="mjdelno">Non</button>`:`<button class="sm red" data-mjdel="${esc(id)}" aria-label="Supprimer ${esc(c.nom)}">×</button>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Les fiches créées par les joueurs apparaîtront ici.</p>'}</div>
@@ -761,7 +884,7 @@ $('#v-mj').addEventListener('click',async e=>{const b=e.target.closest('button')
       if(hitp){const[n,f,bb]=parseD(at.d);const dr=await postRoll(x.nom,'Dégâts ('+at.n+') sur '+c.nom,r.nat===20?n*2:n,f,bb);dmg+=dr.total;t+=`, ${dr.total} dégâts`}parts.push(t)}
     ui.attack={txt:`${x.nom} → ${c.nom} (Déf ${d.def}) · ${parts.join(' · ')}.`,dmg,cible:c.nom,id:tid};render()}
   if(a==='applyatk'&&ui.attack){hurtPJ(ui.attack.id,ui.attack.dmg);ui.attack=null;render()}
-  if(a==='endcb'){const pj=L.filter(x=>x.t==='pj'&&S.pj[x.id]),down=L.filter(x=>x.t==='m'&&x.pv<=0),tot=down.reduce((s,x)=>s+x.xp,0),each=pj.length?Math.round(tot/pj.length):0;
+  if(a==='endcb'){const pj=L.filter(x=>x.t==='pj'&&S.pj[x.id]),down=L.filter(x=>x.t==='m'&&x.pv<=0);lootToChest(down);const tot=down.reduce((s,x)=>s+x.xp,0),each=pj.length?Math.round(tot/pj.length):0;
     for(const p of pj)if(each)grantXP(p.id,each);ui.endXP=down.length?`Combat terminé en ${cb.tour} manche${cb.tour>1?'s':''}. ${down.length} adversaire${down.length>1?'s':''} vaincu${down.length>1?'s':''} : ${tot} XP, soit ${each} XP ajoutés à chaque personnage.`:`Combat terminé. Aucun adversaire vaincu, pas d'XP distribuée.`;ui.attack=null;setCombat({actif:false,tour:0,idx:0,l:[]}).catch(()=>{});render()}});
 $('#v-mj').addEventListener('change',e=>{const t=e.target;if(t.id==='pn-nature')$('#pn-sous-l').hidden=t.value!=='nonhumain';if(t.id==='pn-genre'){const o=$('#pn-sous option[value=dieu]');if(o)o.textContent=t.value==='F'?'Déesse':'Dieu'}});
 $('#v-mj').addEventListener('submit',async e=>{const f=e.target;if(f.id==='mjnewpj'){e.preventDefault();e.stopImmediatePropagation();const k=CL[$('#mn-classe').value];const st={};STATS.forEach((x,i)=>st[x]=k.st[i]);const c={nom:$('#mn-nom').value.trim()||'Sans nom',joueur:$('#mn-joueur').value.trim(),classe:$('#mn-classe').value,st,ing:k.ing,xp:0,pvt:0,arme:k.arme,armure:k.armure,resU:0,tech:[],inv:[{n:'Potion de soin',e:'2d4+2 PV',q:1,p:.5}],po:10,notes:'',owner:'',maj:Date.now()};c.pv=calc(c).pvMax;try{await w(db.collection('pj').add(c));ui.mjNew=false;toast(c.nom+' rejoint le groupe');render()}catch(e){}}
@@ -1001,7 +1124,10 @@ async function boot(){let real=null;try{real=await window.claude?.use?.('db')}ca
   db.collection('cnotes').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=cl(d.data()).texte||'');S.cnotes=o;if(ui.view==='carnet')render()},()=>{});
   db.doc('session/dialogue').onSnapshot(s=>{S.dial=cl(s.data())||{};if(ui.view!=='joueurs')render()},()=>{});
   db.collection('rolls').orderBy('t','desc').limit(30).onSnapshot(s=>{S.rolls=s.docs.map(d=>cl(d.data()));applyPending();const fresh=S.rolls.find(r=>r.anim&&Array.isArray(r.r)&&Math.abs(Date.now()-r.t)<4000&&!animSeen().has(animKey(r)));if(fresh&&ui.view==='table')playDice(fresh);if(ui.view==='table'||ui.view==='mj')render()},()=>{});
-  if(isMJ){db.collection('mj/data/scenes').onSnapshot(s=>{S.scenes=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(a.t||0)-(b.t||0));render()},()=>{});
+  db.doc('session/boutique').onSnapshot(s=>{S.boutique=cl(s.data())||{};if(ui.view==='joueurs')render()},()=>{});
+  if(isMJ){db.collection('mj/data/items').onSnapshot(s=>{S.items=s.docs.map(d=>({id:d.id,...cl(d.data())}));render()},()=>{});
+    db.doc('mj/coffre').onSnapshot(s=>{S.coffre=cl(s.data())||{};render()},()=>{});
+    db.collection('mj/data/scenes').onSnapshot(s=>{S.scenes=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(a.t||0)-(b.t||0));render()},()=>{});
     db.collection('mj/data/pnj').onSnapshot(s=>{S.pnj=s.docs.map(d=>({id:d.id,...cl(d.data())}));render()},()=>{});
     db.collection('mj/data/bestiaire').onSnapshot(s=>{S.best=s.docs.map(d=>({id:d.id,...cl(d.data())}));if(!$('#v-mj').contains(document.activeElement))render()},()=>{})}
   route()}
