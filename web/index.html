@@ -428,7 +428,7 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 57</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 58</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -496,13 +496,13 @@ function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeou
 function calc(c){
   const k=CL[c.classe]||CL.Guerrier,N=lvlOf(+c.xp||0),st=c.st||{},ms=mod(st[k.main]),mb=Math.floor(N/4),mt=2+Math.floor((N-1)/4),de=Math.floor((N-1)/4);
   const w=W[c.arme]||W[k.arme],a=A[c.armure]||A.Aucune,mc=mod(st.CON),md=mod(st.DEX);
-  const pvMax=k.pv1+mc+(N-1)*Math.max(1,k.pvl+mc);
+  const pvMax=k.pv1+mc+6+(N-1)*Math.max(1,k.pvl+mc);
   const flat=ms+mb+Math.floor(k.dl*N)+w.mag;
   const r=k.res?RES[k.res]:null;
   return {k,N,mt,pvMax,atk:ms+mb+mt+k.atk+w.mag,de:w.de,flat,nAtt:N>=k.a2?2:1,def:10+a.def+Math.min(md,a.dex)+k.db+de,ing:mod(c.ing)+mt*k.im,w,a,res:r,resMax:r?r.max(N):0,rage:2+Math.floor((N-1)/8),sac:(+st.FOR||10)*2,palier:1+Math.floor((N-1)/4)};
 }
 function monCalc(m){const r=RK[m.rang]||RK.Standard,L=+m.niv||1;const dpt=(4+1.5*L)*r[1]*(1+(+m.aDg||0));const n=Math.max(1,Math.round(dpt/3.5*0.8));const b=Math.max(0,Math.round(dpt-n*3.5));
-  return {pv:Math.max(1,Math.round((8+7*L)*r[0]*(1+(+m.aPV||0)))),def:12+Math.floor(.5*L)+r[3],atk:3+Math.floor(.5*L)+r[2],dpt:Math.round(dpt*10)/10,xp:Math.round(75*L*r[4]),de:`${n}d6${b?'+'+b:''}`,n,b}}
+  return {pv:Math.max(1,Math.round((14+7*L)*r[0]*(1+(+m.aPV||0)))),def:12+Math.floor(.5*L)+r[3],atk:3+Math.floor(.5*L)+r[2],dpt:Math.round(dpt*10)/10,xp:Math.round(75*L*r[4]),de:`${n}d6${b?'+'+b:''}`,n,b}}
 const pvState=(p,m)=>p<=0?'À terre':p>=m?'Indemne':p>m*.6?'Égratigné':p>m*.3?'Blessé':'En sang';
 const barCls=(p,m)=>p>m*.5?'':p>m*.25?'mid':'low';
 const bar=(p,m,x='')=>`<div class="bar ${x}"><i class="${x?'':barCls(p,m)}" style="width:${Math.max(0,Math.min(100,p/m*100))}%"></i></div>`;
