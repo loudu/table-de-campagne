@@ -66,6 +66,16 @@ create policy supprimer on public.docs for delete to authenticated using (
   public.mj() or (public.membre() and col in ('pj', 'cnotes'))
 );
 
+-- 3 bis. Lettres scellées (Révélations, version 61) : chaque joueur ne lit et n'ouvre que ses propres lettres.
+drop policy if exists lire_lettres on public.docs;
+create policy lire_lettres on public.docs for select to authenticated using (
+  col like 'lettres/%' and path like 'lettres/' || auth.uid()::text || '/l/%' and owner = auth.uid()::text
+);
+drop policy if exists ouvrir_lettres on public.docs;
+create policy ouvrir_lettres on public.docs for update to authenticated
+  using (col like 'lettres/%' and path like 'lettres/' || auth.uid()::text || '/l/%' and owner = auth.uid()::text)
+  with check (col like 'lettres/%' and path like 'lettres/' || auth.uid()::text || '/l/%' and owner = auth.uid()::text);
+
 -- 4. Temps réel (la table se met à jour chez tout le monde)
 do $$ begin
   alter publication supabase_realtime add table public.docs;

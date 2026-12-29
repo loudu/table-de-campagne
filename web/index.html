@@ -111,6 +111,17 @@ details summary{cursor:pointer;font:400 18px "Eagle Lake",serif;padding:4px 0}
 .voies{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}.vopt{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:6px;align-content:start;background:var(--soft)}.vopt h4{margin:0;font-family:'Eagle Lake',serif;font-weight:400;font-size:18px}.vopt p{margin:0;font-size:14px}
 .vcaps p{margin:0 0 4px;font-size:15px}.vtech{display:grid;gap:6px}
 .tag.pal-1{border-color:#5d6b7a}.tag.pal-2{border-color:var(--river);color:var(--river)}.tag.pal-3{border-color:var(--crimh);color:#fff;font-weight:700}
+#lettres{max-width:560px;margin:0 auto 16px}
+#lettres .env{position:relative;border:1px solid #3a3d43;border-radius:14px;background:linear-gradient(160deg,#16171a,#0d0e10);padding:18px 16px 16px;text-align:center;overflow:hidden}
+#lettres .env::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49.6%,#2a2c31 50%,transparent 50.4%),linear-gradient(205deg,transparent 49.6%,#2a2c31 50%,transparent 50.4%);background-size:100% 60%;background-repeat:no-repeat;pointer-events:none}
+#lettres .env p{position:relative;margin:0}
+.seal{position:relative;width:64px;height:64px;min-height:0;border-radius:50%;margin:8px auto 10px;padding:0;background:radial-gradient(circle at 35% 30%,#f4f5f7,#8d939b 70%);display:grid;place-items:center;font:400 26px "Eagle Lake",serif;color:#16171a;border:0;box-shadow:0 0 0 4px #0d0e10,0 0 24px #c0c5cc44;animation:sealbr 7s ease-in-out infinite}
+@keyframes sealbr{50%{box-shadow:0 0 0 4px #0d0e10,0 0 34px #c0c5cc77}}
+@media (prefers-reduced-motion:reduce){.seal{animation:none}}
+#lettres .letter{border:1px solid #3a3d43;border-radius:14px;padding:16px 18px;background:#111215;display:grid;gap:8px}#lettres .letter h3,#lettres .letter p{margin:0}
+.chip.pick{cursor:pointer;color:var(--ink);padding:3px 12px}.chip.pick.on{border-color:var(--crimh);background:#1a1c20}.chip.pick:disabled{opacity:.45;cursor:default}
+.rvl{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #222428;padding:8px 0}.rvl .tag{margin:3px 4px 0 0}.tag.lu{color:var(--forest);border-color:#3e5a3d}
+.cx.secret{border-top-color:#6f8db0}.cx.secret p{white-space:normal}
 .foldtools{display:flex;justify-content:flex-end;gap:8px;margin:0 0 12px}
 .fh{margin:0}.foldh,.foldbar{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;cursor:pointer;text-align:left;box-shadow:none}
 .foldh:hover,.foldbar:hover{background:none;color:#fff}.foldh:focus-visible,.foldbar:focus-visible{outline:2px solid var(--crimh);outline-offset:3px}
@@ -426,12 +437,12 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
 </header>
 
 <main class="gut">
-  <div id="banner" class="banner" hidden></div>
+  <div id="banner" class="banner" hidden></div><div id="lettres" hidden></div>
   <section id="v-joueurs"></section>
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 60</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 61</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -531,7 +542,7 @@ function memDB(){const docs=new Map(),subs=new Set();const ping=()=>subs.forEach
   const col=(c,q={})=>({path:c,orderBy:(o,d)=>col(c,{...q,o,d}),limit:l=>col(c,{...q,l}),doc:id=>doc(c+'/'+(id||rid())),add:async d=>{const r=doc(c+'/'+rid());await r.set(d);return r},get:async()=>list(c,q),onSnapshot:f=>{const h=()=>f(list(c,q));subs.add(h);h();return()=>subs.delete(h)}});
   return{doc,collection:c=>col(c)}}
 let autoMode=false,realMJ=false,db=null,user=null,assets=null,me='local',isMJ=false,local=false,readOnly=false;
-const S={items:[],coffre:{},boutique:{},pj:{},scene:{},combat:null,rolls:[],scenes:[],best:[],pnj:[],dial:{},codex:[],cnotes:{},quetes:[]};
+const S={items:[],coffre:{},boutique:{},pj:{},scene:{},combat:null,rolls:[],scenes:[],best:[],pnj:[],dial:{},codex:[],cnotes:{},quetes:[],lettres:[],recues:[],lus:{}};
 const ui={view:'joueurs',sel:null,prep:{no:null,mon:[]},attack:null,endXP:null,filter:'',open:{},pnjEdit:null,cxf:'tous',cxTab:'quetes',dlg:null,dlgT:0,pnjDel:null,mjNew:false,mjDel:null,newPJ:false,delAsk:false,sound:false,fold:(()=>{try{return JSON.parse(localStorage.getItem('tc-fold'))||{}}catch(e){return {}}})()};
 try{ui.sel=localStorage.getItem('tc-sel')}catch(e){}
 /* les données reçues de la base sont figées : on travaille toujours sur une copie */
@@ -898,12 +909,13 @@ function renderMJ(){const el=$('#v-mj');if(!isMJ)return;if(editing(el)){ui.mjDir
     <details><summary>Créer un monstre</summary><form id="newmon" class="sec" style="margin-top:8px"><div class="grid2"><label>Nom<br><input id="nm-nom" required style="width:100%"></label><label>Type<br><input id="nm-type" style="width:100%" placeholder="Bête, Esprit…"></label></div><div class="flex"><label>Niveau<br><input id="nm-niv" type="number" min="1" max="20" value="2" style="width:80px"></label><label>Rang<br><select id="nm-rang">${Object.keys(RK).map(r=>`<option ${r==='Standard'?'selected':''}>${r}</option>`).join('')}</select></label><label>Ajust. PV %<br><input id="nm-apv" type="number" value="0" step="10" style="width:90px"></label><label>Ajust. dégâts %<br><input id="nm-adg" type="number" value="0" step="10" style="width:90px"></label></div><label>Notes<br><input id="nm-notes" style="width:100%" placeholder="Lieu, capacités, faiblesses"></label><p class="note" id="nm-prev" style="margin:0"></p><div><button class="pri" type="submit">Ajouter au bestiaire</button></div></form></details></div>`,plur(allMon().length,'créature'))}
   </div><div class="sec">
    ${autoMode?fold('invites',`<div class="card sec">${invitesHTML()}</div>`,plur((S.invites||[]).length,'invité')):''}
+   ${fold('revel',`<div class="card sec" id="revel">${revHTML()}</div>`,(()=>{const L=S.lettres||[],se=L.filter(l=>l.envoye),dr=L.length-se.length,unread=se.reduce((n,l)=>n+(l.dest||[]).filter(d=>!S.lus[d.uid+'/'+l.id]).length,0);return plur(dr,'prête')+' · '+plur(se.length,'envoyée')+(unread?' · '+unread+' encore scellée'+(unread>1?'s':''):'')})())}
    ${fold('scene',`<div class="card sec">${sceneHTML()}</div>`,S.scene.titre?'« '+esc(S.scene.titre)+' »':pnjOn?esc(pnjOn.nom):S.scene.img?'Image affichée':'Rien d\'affiché')}
    ${fold('pnj',`<div class="card sec">${pnjHTML()}</div>`,plur(S.pnj.length,'PNJ',1)+(pnjOn?' · '+esc(pnjOn.nom)+' à la table':''))}
    ${fold('musique',`<div class="card sec">${musicHTML()}</div>`,mu.on?'En cours : '+esc(MOODS[mu.mood]?.nom||''):'Arrêtée')}
    ${fold('journal',`<div class="card sec"><div class="flex" style="justify-content:space-between"><h3>Journal des dés</h3><button class="sm" data-act="clearrolls">Effacer</button></div><div class="feed">${feedHTML()}</div></div>`,S.rolls.length?plur(S.rolls.length,'lancer')+' · dernier : '+esc(S.rolls[0].qui)+' '+(+S.rolls[0].total):'Aucun lancer')}
   </div></div>`;nmPrev()}
-const FOLDS={prep:'Préparer un combat',coffre:'Coffre à butin',butin:'Butin par niveau',atelier:'Atelier',groupe:'Le groupe',bestiaire:'Bestiaire',invites:'Joueurs invités',scene:'Scène affichée',pnj:'PNJ',musique:"Musique d'ambiance",journal:'Journal des dés'};
+const FOLDS={prep:'Préparer un combat',coffre:'Coffre à butin',butin:'Butin par niveau',atelier:'Atelier',groupe:'Le groupe',bestiaire:'Bestiaire',invites:'Joueurs invités',revel:'Révélations',scene:'Scène affichée',pnj:'PNJ',musique:"Musique d'ambiance",journal:'Journal des dés'};
 function plur(n,w,inv){return n+' '+w+(n>1&&!inv?'s':'')}
 function fold(k,html,sum){const t=FOLDS[k];
   if(ui.fold[k]){const m=html.match(/^<div class="card sec"( id="[^"]*")?>/);return `<div class="card fold"${m&&m[1]||''}><button class="foldbar" data-fold="${k}" aria-expanded="false"><span class="chev" aria-hidden="true">▾</span><span class="ft">${t}</span><span class="fsum">${sum}</span></button></div>`}
@@ -1147,9 +1159,57 @@ function questsHTML(){const L=S.quetes||[],A=L.filter(q=>q.etat==='cours'),F=L.f
   return `${isMJ?`<div class="flex" style="justify-content:flex-end;margin-bottom:12px">${ui.qEdit?'':`<button class="pri" data-qnew>+ Nouvelle quête</button>`}</div>${ui.qEdit?qForm(ui.qEdit==='new'?null:L.find(q=>q.id===ui.qEdit)):''}`:''}
   ${A.length?`<div class="cxgrid">${A.map(qCard).join('')}</div>`:`<div class="empty"><h3>Aucune quête en cours</h3><p>${isMJ?'Ajoutez une quête : les joueurs la verront ici, avec ses objectifs.':'Le MJ ajoutera ici les quêtes que le groupe accepte.'}</p></div>`}
   ${F.length?`<details class="qdone" ${ui.qDone?'open':''}><summary>Quêtes terminées ou échouées (${F.length})</summary><div class="cxgrid" style="margin-top:12px">${F.map(qCard).join('')}</div></details>`:''}`}
+
+/* ---------- Révélations : lettres scellées ----------
+   Brouillons et suivi : mj/data/lettres (MJ seul). Envoi : une copie par destinataire dans lettres/<id du joueur>/l/<id>,
+   lisible seulement par ce joueur et le MJ (règles de la base), pas seulement masquée à l'écran. */
+const lusSubs={};
+function watchLus(){if(!isMJ)return;const U=new Set();S.lettres.forEach(l=>(l.dest||[]).forEach(d=>d.uid&&U.add(d.uid)));
+  U.forEach(uid=>{if(lusSubs[uid])return;lusSubs[uid]=1;db.collection('lettres/'+uid+'/l').onSnapshot(s=>{s.docs.forEach(d=>{const x=cl(d.data());S.lus[uid+'/'+d.id]=x.ouvert?(x.ouvT||1):0});renderMJ()},()=>{})})}
+function lettrePJs(){return Object.entries(S.pj).map(([id,c])=>({id,nom:c.nom||'Sans nom',uid:c.owner&&c.owner!=='anon'?c.owner:''})).sort((a,b)=>a.nom.localeCompare(b.nom))}
+function revHTML(){const L=S.lettres||[],dr=L.filter(l=>!l.envoye),se=L.filter(l=>l.envoye),P=lettrePJs(),sel=ui.rvSel||new Set(),ed=ui.rvEd?L.find(l=>l.id===ui.rvEd):null;
+  const st=l=>(l.dest||[]).map(d=>{const o=S.lus[d.uid+'/'+l.id];return `<span class="tag ${o?'lu':''}">${esc(d.nom)} · ${o?'ouverte ✓':'scellée'}</span>`}).join(' ');
+  return `<div class="flex" style="justify-content:space-between"><h3>Révélations</h3><span class="note">${plur(dr.length,'prête')} · ${plur(se.length,'envoyée')}</span></div>
+  <p class="note" style="margin:0">Une lettre scellée que seuls les joueurs choisis peuvent ouvrir et lire.</p>
+  <form id="rv-form" class="sec"><input id="rv-titre" placeholder="Titre : Une trace sous la mousse" value="${esc(ed?ed.titre:ui.rvT||'')}" aria-label="Titre de la lettre" style="width:100%">
+   <textarea id="rv-texte" placeholder="Ce que le joueur découvre, lit ou ressent…" aria-label="Texte de la lettre" style="min-height:80px">${esc(ed?ed.texte:ui.rvX||'')}</textarea>
+   <b class="sc">Pour qui ?</b><div class="chips">${P.map(x=>`<button type="button" class="chip pick ${sel.has(x.id)?'on':''}" data-rvp="${esc(x.id)}" aria-pressed="${sel.has(x.id)}" ${x.uid?'':'disabled title="Aucun joueur connecté n\'a créé ce personnage"'}>${esc(x.nom)}</button>`).join('')||'<span class="note">Aucun personnage.</span>'}</div>
+   ${P.some(x=>!x.uid)?'<p class="note" style="margin:0">Un personnage grisé a été créé par le MJ : aucun joueur ne pourrait ouvrir sa lettre.</p>':''}
+   <div class="flex"><button class="pri" type="submit" data-rvgo="send">Sceller et envoyer</button><button type="submit" data-rvgo="keep">Garder pour plus tard</button>${ed?'<button type="button" data-act="rvno">Annuler</button>':''}</div></form>
+  ${dr.length?`<b class="sc">Prêtes</b>${dr.map(l=>`<div class="rvl"><div><b>${esc(l.titre)}</b> <span class="note">${(l.dest||[]).map(d=>esc(d.nom)).join(', ')||'aucun destinataire'}</span></div><span class="flex" style="gap:4px"><button class="sm pri" data-rvsend="${esc(l.id)}" ${(l.dest||[]).length?'':'disabled'}>Envoyer</button><button class="sm" data-rved="${esc(l.id)}">Modifier</button><button class="sm red" data-rvdel="${esc(l.id)}" aria-label="Supprimer">×</button></span></div>`).join('')}`:''}
+  ${se.length?`<b class="sc">Envoyées</b>${se.map(l=>`<div class="rvl"><div><b>${esc(l.titre)}</b><div>${st(l)}</div></div><button class="sm red" data-rvdel="${esc(l.id)}" aria-label="Reprendre la lettre">×</button></div>`).join('')}`:''}`}
+async function rvSend(l){for(const d of l.dest||[]){if(!d.uid)continue;await w(db.doc('lettres/'+d.uid+'/l/'+l.id).set({titre:l.titre,texte:l.texte,perso:d.nom,t:Date.now(),owner:d.uid,ouvert:false}))}
+  await w(db.doc('mj/data/lettres/'+l.id).set({...l,envoye:Date.now()}))}
+function rvSave(send){const titre=$('#rv-titre').value.trim(),texte=$('#rv-texte').value.trim();if(!titre&&!texte)return toast('Écrivez un titre ou un texte.');
+  const P=lettrePJs(),old=ui.rvEd?S.lettres.find(l=>l.id===ui.rvEd):null,sel=ui.rvSel||new Set(),dest=P.filter(x=>sel.has(x.id)&&x.uid).map(x=>({pj:x.id,nom:x.nom,uid:x.uid}));
+  if(send&&!dest.length)return toast('Choisissez au moins un personnage.');
+  const l={id:old?old.id:rid(),titre:titre||'Révélation',texte,dest,t:old?old.t:Date.now(),envoye:null};
+  ui.rvEd=null;ui.rvSel=new Set();ui.rvT='';ui.rvX='';
+  (send?rvSend(l):w(db.doc('mj/data/lettres/'+l.id).set(l))).then(()=>toast(send?'Lettre scellée envoyée à '+dest.map(d=>d.nom).join(', '):'Lettre gardée pour plus tard')).catch(()=>{});
+  S.lettres=[{...l,envoye:send?Date.now():null},...S.lettres.filter(x=>x.id!==l.id)];renderMJ()}
+$('#v-mj').addEventListener('input',e=>{if(e.target.id==='rv-titre')ui.rvT=e.target.value;if(e.target.id==='rv-texte')ui.rvX=e.target.value});
+$('#v-mj').addEventListener('submit',e=>{if(e.target.id!=='rv-form')return;e.preventDefault();e.stopImmediatePropagation();rvSave((e.submitter&&e.submitter.dataset.rvgo)==='send')},true);
+$('#v-mj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.rvp){const s=ui.rvSel||(ui.rvSel=new Set());s.has(D.rvp)?s.delete(D.rvp):s.add(D.rvp);b.classList.toggle('on');b.setAttribute('aria-pressed',s.has(D.rvp));return}
+  if(D.rvsend){const l=S.lettres.find(x=>x.id===D.rvsend);if(l){rvSend(l).then(()=>toast('Lettre scellée envoyée')).catch(()=>{});l.envoye=Date.now();renderMJ()}return}
+  if(D.rved){const l=S.lettres.find(x=>x.id===D.rved);if(!l)return;ui.rvEd=l.id;ui.rvSel=new Set((l.dest||[]).map(d=>d.pj));renderMJ();return}
+  if(D.act==='rvno'){ui.rvEd=null;ui.rvSel=new Set();renderMJ();return}
+  if(D.rvdel){const l=S.lettres.find(x=>x.id===D.rvdel);if(!l)return;if(ui.rvDel!==l.id){ui.rvDel=l.id;b.textContent=l.envoye?'Reprendre ?':'Supprimer ?';b.classList.add('pri');return}
+    ui.rvDel=null;(l.dest||[]).forEach(d=>{if(l.envoye&&d.uid)w(db.doc('lettres/'+d.uid+'/l/'+l.id).delete()).catch(()=>{})});w(db.doc('mj/data/lettres/'+l.id).delete()).catch(()=>{});S.lettres=S.lettres.filter(x=>x!==l);renderMJ();toast(l.envoye?'Lettre reprise aux joueurs':'Lettre supprimée')}});
+/* côté joueur */
+function renderLetters(){const box=$('#lettres');if(!box)return;const L=(S.recues||[]).filter(l=>!l.ouvert||ui.lOpen===l.id);
+  if(!L.length){box.hidden=true;box.innerHTML='';return}box.hidden=false;const l=L[0];
+  box.innerHTML=ui.lOpen===l.id?`<div class="letter" role="dialog" aria-label="${esc(l.titre)}"><span class="note">Révélation du MJ · pour ${esc(l.perso||'toi')} seulement</span><h3>${esc(l.titre)}</h3>${l.texte?`<p>${esc(l.texte).replace(/\n/g,'<br>')}</p>`:''}<div class="flex"><button class="sm pri" data-lclose>Ranger dans mon Carnet</button></div></div>`
+   :`<div class="env"><p class="note">Une lettre scellée pour ${esc(l.perso||'toi')}${L.length>1?` · ${L.length} lettres`:''}</p><button class="seal" data-lseal="${esc(l.id)}" aria-label="Briser le sceau et lire la lettre">${esc((l.perso||'?')[0])}</button><p>Touchez le sceau pour l'ouvrir</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lseal],[data-lclose]');if(!b||!$('#lettres').contains(b))return;
+  if(b.dataset.lseal){const l=S.recues.find(x=>x.id===b.dataset.lseal);if(!l)return;ui.lOpen=l.id;l.ouvert=true;w(db.doc('lettres/'+me+'/l/'+l.id).update({ouvert:true,ouvT:Date.now()})).catch(()=>{});renderLetters();setTimeout(()=>$('#lettres [data-lclose]')?.focus(),0)}
+  else{ui.lOpen=null;renderLetters();if(ui.view==='carnet')render()}});
+function secretsHTML(){const L=(S.recues||[]);return L.length?`<div class="cxgrid">${L.map(l=>`<article class="card cx secret"><span class="note">${l.ouvert?'Connu de '+esc(l.perso||'toi')+' seulement':'Lettre encore scellée'}</span><h3>${esc(l.titre)}</h3>${l.ouvert?(l.texte?`<p>${esc(l.texte).replace(/\n/g,'<br>')}</p>`:''):`<p class="note">Ouvrez-la avec le sceau en haut de la page.</p>`}</article>`).join('')}</div>`
+  :`<div class="empty"><h3>Aucun secret pour l'instant</h3><p>Les lettres scellées que le MJ vous confie se rangent ici.</p></div>`}
 function renderCarnet(){const el=$('#v-carnet');if(editing(el)){ui.cxDirty=true;return}ui.cxDirty=false;
   const nQ=(S.quetes||[]).filter(q=>q.etat==='cours').length,tab=ui.cxTab;
-  const tabs=`<div class="cxtabs" role="tablist" aria-label="Carnet">${[['quetes',`Quêtes${nQ?` <span class="tag">${nQ} en cours</span>`:''}`],['renc',`Rencontres <span class="tag">${S.codex.length}</span>`]].map(([k,t])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-cxtab="${k}">${t}</button>`).join('')}</div>`;
+  const tabs=`<div class="cxtabs" role="tablist" aria-label="Carnet">${[['quetes',`Quêtes${nQ?` <span class="tag">${nQ} en cours</span>`:''}`],['renc',`Rencontres <span class="tag">${S.codex.length}</span>`],...(isMJ?[]:[['secrets',`Mes secrets${(S.recues||[]).length?` <span class="tag">${S.recues.length}</span>`:''}`]])].map(([k,t])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-cxtab="${k}">${t}</button>`).join('')}</div>`;
+  if(tab==='secrets'&&!isMJ){el.innerHTML=`${tabs}<div style="margin-bottom:12px"><h2>Mes secrets</h2><p class="note" style="margin:2px 0 0">Ce que le MJ a confié à vous seul. Les autres joueurs ne peuvent pas le lire.</p></div>${secretsHTML()}`;return}
   if(tab==='quetes'){el.innerHTML=`${tabs}<div style="margin-bottom:12px"><h2>Journal de quêtes</h2><p class="note" style="margin:2px 0 0">Les quêtes du groupe et leurs objectifs, tenus à jour par le MJ. Le groupe peut y écrire ses notes.</p></div>${questsHTML()}`;return}
   const f=ui.cxf;
   const L=[...S.codex].filter(x=>f==='tous'||(f==='pnj'?x.kind==='pnj':x.kind==='ennemi')).sort((a,b)=>(b.maj||0)-(a.maj||0));
@@ -1180,7 +1240,7 @@ $('#v-carnet').addEventListener('submit',e=>{if(e.target.id!=='qform')return;e.p
   saveQuetes(old?L.map(x=>x.id===q.id?q:x):[q,...L]);ui.qEdit=null;toast(q.titre+(old?' enregistrée':' ajoutée au journal'));renderCarnet()});
 $('#v-carnet').addEventListener('input',e=>{const t=e.target,id=t.dataset.cxnote;if(!id)return;S.cnotes[id]=t.value;clearTimeout(ui.cxT);ui.cxT=setTimeout(()=>w(db.doc('cnotes/'+id).set({texte:t.value,maj:Date.now()})).catch(()=>{}),600)});
 /* ---------- Rendu et navigation ---------- */
-function render(){const v=ui.view;$('#v-joueurs').hidden=v!=='joueurs';$('#v-mj').hidden=v!=='mj';$('#v-table').hidden=v!=='table';$('#v-carnet').hidden=v!=='carnet';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#nav a[data-v=mj]').hidden=!isMJ;
+function render(){renderLetters();const v=ui.view;$('#v-joueurs').hidden=v!=='joueurs';$('#v-mj').hidden=v!=='mj';$('#v-table').hidden=v!=='table';$('#v-carnet').hidden=v!=='carnet';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#nav a[data-v=mj]').hidden=!isMJ;
   if(v==='joueurs')renderJoueurs();if(v==='mj')renderMJ();if(v==='table')renderTable();if(v==='carnet')renderCarnet()}
 function setPlayerView(on){if(!realMJ)return;ui.asPlayer=!!on;isMJ=!on;const b=$('#pvbtn');b.textContent=on?'Revenir à la vue MJ':'Voir comme un joueur';b.setAttribute('aria-pressed',String(!!on));b.classList.toggle('pri',!!on);
   $('#pvstrip').hidden=!on;document.body.classList.toggle('asplayer',!!on);const w=$('#who');if(w.dataset.base==null)w.dataset.base=w.textContent;w.textContent=on?'Aperçu joueur':w.dataset.base;
@@ -1267,8 +1327,10 @@ async function boot(){let real=null;try{real=await window.claude?.use?.('db')}ca
   db.collection('cnotes').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=cl(d.data()).texte||'');S.cnotes=o;if(ui.view==='carnet')render()},()=>{});
   db.doc('session/dialogue').onSnapshot(s=>{S.dial=cl(s.data())||{};if(ui.view!=='joueurs')render()},()=>{});
   db.collection('rolls').orderBy('t','desc').limit(30).onSnapshot(s=>{S.rolls=s.docs.map(d=>cl(d.data()));applyPending();const fresh=S.rolls.find(r=>r.anim&&Array.isArray(r.r)&&Math.abs(Date.now()-r.t)<4000&&!animSeen().has(animKey(r)));if(fresh&&ui.view==='table')playDice(fresh);if(ui.view==='table'||ui.view==='mj')render()},()=>{});
+  if(me&&me!=='anon')db.collection('lettres/'+me+'/l').onSnapshot(s=>{S.recues=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(b.t||0)-(a.t||0));renderLetters();if(ui.view==='carnet')render()},()=>{});
   db.doc('session/boutique').onSnapshot(s=>{S.boutique=cl(s.data())||{};if(ui.view==='joueurs')render()},()=>{});
-  if(isMJ){db.collection('mj/data/items').onSnapshot(s=>{S.items=s.docs.map(d=>({id:d.id,...cl(d.data())}));render()},()=>{});
+  if(isMJ){db.collection('mj/data/lettres').onSnapshot(s=>{S.lettres=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(b.t||0)-(a.t||0));watchLus();render()},()=>{});
+    db.collection('mj/data/items').onSnapshot(s=>{S.items=s.docs.map(d=>({id:d.id,...cl(d.data())}));render()},()=>{});
     db.doc('mj/coffre').onSnapshot(s=>{S.coffre=cl(s.data())||{};render()},()=>{});
     db.collection('mj/data/scenes').onSnapshot(s=>{S.scenes=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(a.t||0)-(b.t||0));render()},()=>{});
     db.collection('mj/data/pnj').onSnapshot(s=>{S.pnj=s.docs.map(d=>({id:d.id,...cl(d.data())}));render()},()=>{});
