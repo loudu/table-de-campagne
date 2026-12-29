@@ -346,6 +346,18 @@ tr.det td{background:var(--soft);font-size:15px}tr.det p{margin:4px 0}
 @media(max-width:600px){.foes{gap:10px 12px;padding:16px 8px}.foe{width:78px}.foe .med{width:56px;height:56px}.foe .med span{font-size:26px}.foe b{font-size:13px}.foe small{font-size:12px}.foe .bar{width:56px}}
 .maincol{display:flex;flex-direction:column;min-width:0}
 .maincol>.stage{flex:1 1 auto}
+.malmk{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;border:1px solid #8f6bb0;color:#c9b0e0;font-size:16px;box-shadow:0 0 14px #8f6bb055;animation:malb 5s ease-in-out infinite}
+.malmk.sm{width:22px;height:22px;font-size:12px;vertical-align:middle}.malmk.big{width:44px;height:44px;font-size:22px}
+@keyframes malb{50%{box-shadow:0 0 24px #8f6bb099}}@media (prefers-reduced-motion:reduce){.malmk{animation:none}}
+.malc,.malw{display:flex;gap:12px;align-items:flex-start;border:1px solid #8f6bb0;border-radius:14px;background:#17121c;padding:12px 14px;margin:10px 0}
+.malc>div{flex:1}.malc ul,.malw ul{margin:4px 0 6px;padding-left:18px}.maln{font-family:'Eagle Lake',serif;font-weight:400;font-size:17px}
+.malw{max-width:760px;margin:12px auto}.malw h3{margin:2px 0 4px}
+.tag.mal{border-color:#8f6bb0;color:#c9b0e0}
+.riddle{border:1px dashed #8f6bb0;border-radius:10px;padding:6px 10px;font-style:italic;color:#d9cfe4}
+.piece{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid #2e3135;border-radius:9px;padding:5px 10px}.mfx{display:grid;gap:6px}
+.amnes .cap>div>div.note,.amnes .gre,.amnes .grp dl dd,.amnes .vcaps p,.amnes .inv td>.note{color:transparent!important;text-shadow:0 0 8px #8a8e96;user-select:none;-webkit-user-select:none}
+.amnes .cap>div>div.note::after,.amnes .gre::after,.amnes .inv td>.note::after{content:"Tu ne te souviens plus de ce que cela fait.";display:block;color:#c9b0e0;text-shadow:none;font-style:italic;font-size:13px}
+.mutis [data-capuse],.mutis [data-vuse]{opacity:.45}
 .tfiche{margin-top:14px;border:1px solid #2a2d31;border-radius:16px;background:#0b0c0e;color:#e4e6ea}
 .tfiche summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;min-height:56px}
 .tfiche summary::-webkit-details-marker{display:none}
@@ -438,12 +450,12 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
 </header>
 
 <main class="gut">
-  <div id="banner" class="banner" hidden></div><div id="lettres" hidden></div>
+  <div id="banner" class="banner" hidden></div><div id="lettres" hidden></div><div id="maudit" hidden></div>
   <section id="v-joueurs"></section>
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 62</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 63</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -519,6 +531,14 @@ const lvlOf=xp=>{let N=1;while(N<20&&xp>=xpFor(N+1))N++;return N};
 const parseDe=s=>{const m=/(\d+)d(\d+)/.exec(s||'');return m?[+m[1],+m[2]]:[1,4]};
 const roll=(n,f)=>Array.from({length:n},()=>1+Math.floor(Math.random()*f));
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+/* ---------- Malédictions ---------- */
+const MALFX={amn:{nom:'Amnésie',d:()=>"les descriptions des techniques et des objets s'effacent"},fai:{nom:'Faiblesse',d:v=>`−${v} aux jets d'attaque`,num:2},fra:{nom:'Fragilité',d:v=>`−${v} en défense`,num:2},
+ oei:{nom:'Mauvais œil',d:()=>'chaque d20 est lancé deux fois, le pire est gardé'},mut:{nom:'Mutisme',d:()=>'plus aucune technique ni aucun sort ne peut être utilisé'},lib:{nom:'Effet libre',d:v=>v||'effet décrit par le MJ',txt:1}};
+const fxTxt=x=>{const F=MALFX[x.k];return F?F.d(x.v):''};
+const fxLine=x=>{const F=MALFX[x.k];return F?(x.k==='lib'?esc(fxTxt(x)):`<b>${F.nom}</b> : ${esc(fxTxt(x))}`):''};
+function malOf(c){return (S.mal||[]).filter(m=>S.pj[m.pj]===c)}
+function malHas(c,k){return malOf(c).some(m=>(m.fx||[]).some(x=>x.k===k))}
+function malMods(c){const l=malOf(c);let atk=0,def=0;l.forEach(m=>(m.fx||[]).forEach(x=>{if(x.k==='fai')atk+=+x.v||0;if(x.k==='fra')def+=+x.v||0}));return{l,atk,def}}
 function calc(c){
   const k=CL[c.classe]||CL.Guerrier,N=lvlOf(+c.xp||0),st=c.st||{},ms=mod(st[k.main]),mb=Math.floor(N/4),mt=2+Math.floor((N-1)/4),de=Math.floor((N-1)/4);
   const w=W[c.arme]||W[k.arme],a=A[c.armure]&&A[c.armure].cat!=='Bouclier'?A[c.armure]:A.Aucune,mc=mod(st.CON),md=mod(st.DEX);
@@ -526,8 +546,8 @@ function calc(c){
   const pal=Math.max(a.mag||0,sh?sh.mag||0:0),shB=sh&&!SHCL[c.classe]?sh.def:0,spell=w.cat==='Sort';
   const pvMax=k.pv1+mc+6+(N-1)*Math.max(1,k.pvl+mc);
   const flat=ms+mb+Math.floor(k.dl*N)+w.mag;
-  const r=k.res?RES[k.res]:null;
-  return {k,N,mt,pvMax,atk:ms+mb+mt+k.atk+w.mag-(heavy&&spell?2:0),de:w.de,flat,nAtt:N>=k.a2?2:1,def:10+a.def+Math.min(md,a.dex)+k.db+pal+shB,pal,ing:mod(c.ing)+mt*k.im-(heavy?2:0),heavy,w,a,sh,voie:vo,res:r,resMax:r?r.max(N)+(c.classe==='Alchimiste'&&vo&&c.voie==='Soins'?1:0):0,rage:2+Math.floor((N-1)/8),sac:(+st.FOR||10)*2,palier:1+Math.floor((N-1)/4)};
+  const r=k.res?RES[k.res]:null,mx=malMods(c);
+  return {k,N,mt,pvMax,mal:mx.l,atk:ms+mb+mt+k.atk+w.mag-(heavy&&spell?2:0)-mx.atk,de:w.de,flat,nAtt:N>=k.a2?2:1,def:10+a.def+Math.min(md,a.dex)+k.db+pal+shB-mx.def,pal,ing:mod(c.ing)+mt*k.im-(heavy?2:0),heavy,w,a,sh,voie:vo,res:r,resMax:r?r.max(N)+(c.classe==='Alchimiste'&&vo&&c.voie==='Soins'?1:0):0,rage:2+Math.floor((N-1)/8),sac:(+st.FOR||10)*2,palier:1+Math.floor((N-1)/4)};
 }
 function monCalc(m){const r=RK[m.rang]||RK.Standard,L=+m.niv||1;const dpt=(4+1.5*L)*r[1]*(1+(+m.aDg||0));const n=Math.max(1,Math.round(dpt/3.5*0.8));const b=Math.max(0,Math.round(dpt-n*3.5));
   return {pv:Math.max(1,Math.round((14+7*L)*r[0]*(1+(+m.aPV||0)))),def:12+Math.floor(.5*L)+r[3],atk:3+Math.floor(.5*L)+r[2],dpt:Math.round(dpt*10)/10,xp:Math.round(75*L*r[4]),de:`${n}d6${b?'+'+b:''}`,n,b}}
@@ -543,7 +563,7 @@ function memDB(){const docs=new Map(),subs=new Set();const ping=()=>subs.forEach
   const col=(c,q={})=>({path:c,orderBy:(o,d)=>col(c,{...q,o,d}),limit:l=>col(c,{...q,l}),doc:id=>doc(c+'/'+(id||rid())),add:async d=>{const r=doc(c+'/'+rid());await r.set(d);return r},get:async()=>list(c,q),onSnapshot:f=>{const h=()=>f(list(c,q));subs.add(h);h();return()=>subs.delete(h)}});
   return{doc,collection:c=>col(c)}}
 let autoMode=false,realMJ=false,db=null,user=null,assets=null,me='local',isMJ=false,local=false,readOnly=false;
-const S={items:[],coffre:{},boutique:{},pj:{},scene:{},combat:null,rolls:[],scenes:[],best:[],pnj:[],dial:{},codex:[],cnotes:{},quetes:[],lettres:[],recues:[],lus:{}};
+const S={items:[],coffre:{},boutique:{},pj:{},scene:{},combat:null,rolls:[],scenes:[],best:[],pnj:[],dial:{},codex:[],cnotes:{},quetes:[],lettres:[],recues:[],lus:{},mal:[],malG:[]};
 const ui={view:'joueurs',sel:null,prep:{no:null,mon:[]},attack:null,endXP:null,filter:'',open:{},pnjEdit:null,cxf:'tous',cxTab:'quetes',dlg:null,dlgT:0,pnjDel:null,mjNew:false,mjDel:null,newPJ:false,delAsk:false,sound:false,fold:(()=>{try{return JSON.parse(localStorage.getItem('tc-fold'))||{}}catch(e){return {}}})()};
 try{ui.sel=localStorage.getItem('tc-sel')}catch(e){}
 /* les données reçues de la base sont figées : on travaille toujours sur une copie */
@@ -588,14 +608,14 @@ const debounced={};function saveLater(id,patch){const key=id+Object.keys(patch).
 const clearDial=()=>{if(!S.dial||!S.dial.cur)return;S.dial={...S.dial,cur:null};w(db.doc('session/dialogue').set(S.dial)).catch(()=>{})};
 const setScene=patch=>{if('pnj' in patch&&S.dial&&S.dial.cur){const np=patch.pnj?S.pnj.find(x=>x.id===patch.pnj):null;if(!np||np.nom!==S.dial.cur.nom)clearDial()}S.scene={...S.scene,...patch};return w(db.doc('session/scene').set(S.scene))};
 const setCombat=c=>{S.combat=c;return w(db.doc('session/combat').set(c))};
-async function postRoll(qui,quoi,n,f,bonus,extra='',anim=false,more=null){const r=roll(n,f),sum=r.reduce((a,b)=>a+b,0),total=sum+bonus;const nat=n===1&&f===20?r[0]:0;
+async function postRoll(qui,quoi,n,f,bonus,extra='',anim=false,more=null){let r=roll(n,f);if(n===1&&f===20){const pc=Object.values(S.pj).find(x=>x.nom===qui);if(pc&&malHas(pc,'oei')){const r2=roll(1,20);extra=` · Mauvais œil [${r[0]}, ${r2[0]}] : le pire compte`+extra;r=[Math.min(r[0],r2[0])]}}const sum=r.reduce((a,b)=>a+b,0),total=sum+bonus;const nat=n===1&&f===20?r[0]:0;
   const doc={qui,quoi,total,det:`${n}d${f} [${r.join(', ')}]${bonus?' '+sg(bonus):''}${extra}`,nat,t:Date.now()};if(anim)Object.assign(doc,{anim:true,f,r,b:bonus});if(more)Object.assign(doc,typeof more==='function'?more(total,r):more);
   S.rolls=[doc,...S.rolls].slice(0,30);if(anim)playDice(doc);if(doc.apply)applyPending();render();try{await db.collection('rolls').add(doc)}catch(e){}return{total,nat,r}}
 function tableTargets(){const T=[],cb=S.combat&&S.combat.actif?S.combat:null;
   if(cb)(cb.l||[]).forEach(x=>{if(x.t==='m'&&x.pv>0)T.push({k:'m:'+x.k,nom:x.nom,def:x.def})});
   const sp=S.scene&&S.scene.pnj?S.pnj.find(q=>q.id===S.scene.pnj):null;if(sp&&!T.some(t=>t.nom===sp.nom))T.push({k:'p:'+sp.id,nom:sp.nom});return T}
 function capTargetHTML(tn){const T=tableTargets();return `<div class="captgt"><label for="cap-tgt">Cible de ${esc(tn)}</label><div class="flex" style="gap:6px"><select id="cap-tgt">${T.map(t=>`<option value="${esc(t.k)}">${esc(t.nom)}${t.def?' · Déf '+t.def:''}</option>`).join('')}<option value="perso">Personnalisé (le MJ fixe les dégâts)</option></select><button class="sm blue" data-capgo="${esc(tn)}">Utiliser</button><button class="sm" data-act="capno">Annuler</button></div>${T.length?'':'<p class="note" style="margin:0">Aucune cible sur la table de jeu pour le moment.</p>'}</div>`}
-function atkTechs(c){return [...(TECH[c.classe]||[]).filter(t=>(c.tech||[]).includes(t[0])&&t[3]>0),...voieTechs(c).filter(t=>t[4]==='Attaque')]}
+function atkTechs(c){if(malHas(c,'mut'))return [];return [...(TECH[c.classe]||[]).filter(t=>(c.tech||[]).includes(t[0])&&t[3]>0),...voieTechs(c).filter(t=>t[4]==='Attaque')]}
 const techDice=t=>{const m=/\+\s*(\d+)d(\d+)/.exec(t[2]||'');return m?[+m[1],+m[2]]:null};
 function applyPending(){if(!realMJ)return;const cb=S.combat&&S.combat.actif?S.combat:null;if(!cb)return;const done=new Set(cb.applied||[]),todo=S.rolls.filter(r=>r.apply&&r.apply.rid&&!done.has(r.apply.rid));if(!todo.length)return;
   let L=cb.l.map(x=>({...x}));const ap=[...(cb.applied||[])],msg=[];
@@ -641,10 +661,11 @@ function voieHTML(c,d){const V=VOIES[c.classe];if(!V)return '';const R={'Voleur-
 function sheetHTML(id){const c=S.pj[id],d=calc(c),k=d.k,st=c.st||{};const nx=d.N<20?xpFor(d.N+1):null,pr=d.N<20?(c.xp-xpFor(d.N))/(nx-xpFor(d.N)):1;
   const invW=(c.inv||[]).reduce((s,i)=>s+(+i.p||0)*(+i.q||0),0)+((d.w.poids)||0);
   const T=TECH[c.classe];const known=c.tech||[];
-  return `<div class="sheet" data-id="${esc(id)}">
+  const amn=!isMJ&&malHas(c,'amn'),mut=malHas(c,'mut');
+  return `<div class="sheet${amn?' amnes':''}${mut?' mutis':''}" data-id="${esc(id)}">
   <div class="shead"><div style="flex:1 1 320px"><input class="name" id="f-nom" value="${esc(c.nom)}" aria-label="Nom du personnage"><div class="flex" style="margin-top:6px"><select id="f-classe" aria-label="Classe">${Object.keys(CL).map(n=>`<option ${n===c.classe?'selected':''}>${n}</option>`).join('')}</select><span class="note">${esc(k.role)}</span><label class="flex" style="gap:6px">Joueur <input id="f-joueur" value="${esc(c.joueur||'')}" style="width:140px"></label></div></div>
   <div class="lvl"><div class="ring"><div><small>niveau</small><b>${d.N}</b></div></div><div style="min-width:190px"><div class="flex" style="gap:6px"><label for="f-xp">XP</label><input id="f-xp" type="number" min="0" value="${+c.xp||0}" style="width:100px"></div><div style="margin-top:6px">${bar(pr*100,100,'xp')}</div><div class="note">${nx?`${nx-c.xp} XP avant le niveau ${d.N+1}`:'Niveau maximal'}</div></div></div></div>
-  <div class="pvbox"><div class="pvnum" id="pvnum">${+c.pv}<small> / ${d.pvMax} PV</small></div><div><div id="pvbar">${bar(+c.pv,d.pvMax)}</div><div class="note" id="pvtmp" style="margin-top:4px">${+c.pvt?`+${c.pvt} PV temporaires · `:''}${pvState(+c.pv,d.pvMax)}</div></div>
+  ${malCards(c)}<div class="pvbox"><div class="pvnum" id="pvnum">${+c.pv}<small> / ${d.pvMax} PV</small></div><div><div id="pvbar">${bar(+c.pv,d.pvMax)}</div><div class="note" id="pvtmp" style="margin-top:4px">${+c.pvt?`+${c.pvt} PV temporaires · `:''}${pvState(+c.pv,d.pvMax)}</div></div>
    <div class="pvctl" style="grid-column:1/-1"><button class="red" data-pv="5">−5</button><button class="red" data-pv="1">−1</button><button data-pv="-1">+1</button><button data-pv="-5">+5</button><input id="pv-amt" type="number" min="0" placeholder="Montant" aria-label="Montant"><button class="red pri" data-pvop="dmg">Dégâts</button><button class="heal" data-pvop="heal">Soin</button><button data-pvop="tmp">PV temp.</button></div></div>
   <div class="tiles">
    <button class="tile" data-roll="atk"><span>Attaque (lancer)</span><b>${sg(d.atk)}</b><small>d20 ${sg(d.atk)} contre Défense</small></button>
@@ -764,6 +785,7 @@ $('#v-joueurs').addEventListener('click',e=>{const b=e.target.closest('button');
   if(b.dataset.voie){const v=VOIES[c.classe]?.[b.dataset.voie];if(!v)return;const sig=WP.find(x=>x[12]===b.dataset.voie&&x[10]===c.classe);savePJ(id,{voie:b.dataset.voie,...(sig?{arme:sig[0]}:{}),...(b.dataset.voie==='Rempart'?{bouclier:'Bouclier'}:{})}).then(render).catch(()=>{});toast(`Voie choisie : ${b.dataset.voie}${sig?' · '+sig[0]+' équipée':''}`);return}
   if(b.dataset.voieoff){savePJ(id,{voie:null}).then(render).catch(()=>{});return}
   if(b.dataset.voiearme){savePJ(id,{arme:b.dataset.voiearme}).then(render).catch(()=>{});return}
+  if((b.dataset.vuse||b.dataset.capuse)&&malHas(c,'mut'))return toast('Mutisme : la malédiction t\'empêche d\'utiliser tes techniques.');
   if(b.dataset.vuse){const t=techOf(c,b.dataset.vuse);if(!t)return;const u=+c.resU||0;if(u+t[3]>d.resMax)return toast(`Pas assez de ${d.res?d.res.nom.toLowerCase():'ressource'} (${d.resMax-u} restant${d.resMax-u>1?'s':''}).`);
     if(t[4]==='Attaque'){ui.capT=ui.capT===t[0]?null:t[0];return render()}
     if(t[3])savePJ(id,{resU:u+t[3]}).then(render).catch(()=>{});
@@ -910,6 +932,7 @@ function renderMJ(){const el=$('#v-mj');if(!isMJ)return;if(editing(el)){ui.mjDir
     <details><summary>Créer un monstre</summary><form id="newmon" class="sec" style="margin-top:8px"><div class="grid2"><label>Nom<br><input id="nm-nom" required style="width:100%"></label><label>Type<br><input id="nm-type" style="width:100%" placeholder="Bête, Esprit…"></label></div><div class="flex"><label>Niveau<br><input id="nm-niv" type="number" min="1" max="20" value="2" style="width:80px"></label><label>Rang<br><select id="nm-rang">${Object.keys(RK).map(r=>`<option ${r==='Standard'?'selected':''}>${r}</option>`).join('')}</select></label><label>Ajust. PV %<br><input id="nm-apv" type="number" value="0" step="10" style="width:90px"></label><label>Ajust. dégâts %<br><input id="nm-adg" type="number" value="0" step="10" style="width:90px"></label></div><label>Notes<br><input id="nm-notes" style="width:100%" placeholder="Lieu, capacités, faiblesses"></label><p class="note" id="nm-prev" style="margin:0"></p><div><button class="pri" type="submit">Ajouter au bestiaire</button></div></form></details></div>`,plur(allMon().length,'créature'))}
   </div><div class="sec">
    ${autoMode?fold('invites',`<div class="card sec">${invitesHTML()}</div>`,plur((S.invites||[]).length,'invité')):''}
+   ${fold('malef',`<div class="card sec" id="malef">${malHTML()}</div>`,(S.mal||[]).length?plur(S.mal.length,'malédiction')+' en cours':'Aucune en cours')}
    ${fold('revel',`<div class="card sec" id="revel">${revHTML()}</div>`,(()=>{const L=S.lettres||[],se=L.filter(l=>l.envoye),dr=L.length-se.length,unread=se.reduce((n,l)=>n+(l.dest||[]).filter(d=>!S.lus[d.uid+'/'+l.id]).length,0);return plur(dr,'prête')+' · '+plur(se.length,'envoyée')+(unread?' · '+unread+' encore scellée'+(unread>1?'s':''):'')})())}
    ${fold('scene',`<div class="card sec">${sceneHTML()}</div>`,S.scene.titre?'« '+esc(S.scene.titre)+' »':pnjOn?esc(pnjOn.nom):S.scene.img?'Image affichée':'Rien d\'affiché')}
    ${fold('pnj',`<div class="card sec">${pnjHTML()}</div>`,plur(S.pnj.length,'PNJ',1)+(pnjOn?' · '+esc(pnjOn.nom)+' à la table':''))}
@@ -1086,7 +1109,7 @@ function myFicheHTML(){if(isMJ)return '';const ids=Object.keys(S.pj);if(!ids.len
   const mine=ids.filter(i=>S.pj[i].owner===me);if(!ui.tsel||!S.pj[ui.tsel])ui.tsel=mine[0]||(ui.sel&&S.pj[ui.sel]?ui.sel:ids[0]);const id=ui.tsel,c=S.pj[id];let d;try{d=calc(c)}catch(e){return ''}
   const st=c.st||{},nm=x=>typeof x==='string'?x:(x&&x.n)||'';const caps=[...(c.tech||[]).map(nm),...(c.caps||[]).map(nm)].filter(Boolean),pier=(c.pierres||[]).map(nm).filter(Boolean),inv=(c.inv||[]).filter(it=>+it.q>0);
   const pick=ids.length>1?`<select id="tf-pick" aria-label="Personnage">${ids.map(i=>`<option value="${esc(i)}" ${i===id?'selected':''}>${esc(S.pj[i].nom||'Sans nom')}${S.pj[i].owner===me?' (à moi)':''}</option>`).join('')}</select>`:'';
-  return `<details class="tfiche" ${ui.tfOpen?'open':''}><summary><span class="tf-nm">Ma fiche · ${esc(c.nom||'Sans nom')}</span><span class="tf-pv">${+c.pv} / ${d.pvMax} PV</span><span class="tf-chev" aria-hidden="true">▾</span></summary>
+  return `<details class="tfiche" ${ui.tfOpen?'open':''}><summary><span class="tf-nm">Ma fiche · ${esc(c.nom||'Sans nom')}${malOf(c).length?' <span class="malmk sm" aria-label="Maudit">☾</span>':''}</span><span class="tf-pv">${+c.pv} / ${d.pvMax} PV</span><span class="tf-chev" aria-hidden="true">▾</span></summary>
   <div class="tf-body"><div class="tf-top"><div><b>${esc(c.classe||'')}</b> · niveau ${d.N}${c.joueur?' · '+esc(c.joueur):''}</div><div class="flex" style="gap:8px">${pick}<button class="sm" data-act="tfopen">Ouvrir la fiche complète</button></div></div>
   <div class="tf-pvbar">${bar(+c.pv,d.pvMax)}<span class="note">${+c.pvt?`+${c.pvt} PV temporaires · `:''}${pvState(+c.pv,d.pvMax)}</span>
   ${ui.tfAtk?(()=>{const T=tableTargets();return `<div class="captgt">${(()=>{const TT=atkTechs(c);if(!TT.length)return '';const left=d.resMax-(+c.resU||0);return `<label for="tf-act">Action</label><select id="tf-act"><option value="">Attaque standard · ${esc(d.w.nom)} ${sg(d.atk)}</option>${TT.map(t=>`<option value="${esc(t[0])}" ${ui.tfAct===t[0]?'selected':''} ${t[3]>left?'disabled':''}>${esc(t[0])} · coût ${t[3]}${t[3]>left?' (pas assez)':''} · ${esc(t[2])}</option>`).join('')}</select>${d.res?`<span class="note">${esc(d.res.nom)} : ${left} / ${d.resMax} disponible${left>1?'s':''}</span>`:''}`})()}<label for="tf-tgt">Cible de l’attaque · ${esc(d.w.nom)} ${sg(d.atk)}</label><div class="flex" style="gap:6px"><select id="tf-tgt">${T.map(t=>`<option value="${esc(t.k)}">${esc(t.nom)}${t.def?' · Déf '+t.def:''}</option>`).join('')}<option value="perso">Personnalisé (le MJ fixe les dégâts)</option></select><button class="sm pri" data-act="tfatkgo">Lancer l’attaque</button><button class="sm" data-act="tfatkno">Annuler</button></div>${T.length?'':'<p class="note" style="margin:0">Aucune cible sur la table de jeu pour le moment.</p>'}</div>`})():`<div><button class="pri tf-atk" data-act="tfatk">Attaquer</button></div>`}</div>
@@ -1220,6 +1243,47 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lseal],[da
   else{ui.lOpen=null;renderLetters();if(ui.view==='carnet')render()}});
 function secretsHTML(){const L=(S.recues||[]);return L.length?`<div class="cxgrid">${L.map(l=>`<article class="card cx secret"><span class="note">${l.ouvert?'Connu de '+esc(l.perso||'toi')+' seulement':'Lettre encore scellée'}</span><h3>${esc(l.titre)}</h3>${l.ouvert?(l.texte?`<p>${esc(l.texte).replace(/\n/g,'<br>')}</p>`:''):`<p class="note">Ouvrez-la avec le sceau en haut de la page.</p>`}</article>`).join('')}</div>`
   :`<div class="empty"><h3>Aucun secret pour l'instant</h3><p>Les lettres scellées que le MJ vous confie se rangent ici.</p></div>`}
+function malCards(c){const L=malOf(c);if(!L.length)return '';return L.map(m=>`<div class="malc"><span class="malmk" aria-hidden="true">☾</span><div><div class="flex" style="gap:8px"><b class="maln">Maudit : ${esc(m.nom)}</b>${m.dur?`<span class="tag mal">${esc(m.dur)}</span>`:''}</div>
+  <ul>${(m.fx||[]).map(x=>`<li>${fxLine(x)}</li>`).join('')}</ul>${m.lev?`<div class="riddle">Pour la lever : « ${esc(m.lev)} »</div>`:''}</div>${isMJ?`<button class="sm" data-mallift="${esc(m.id)}">Lever</button>`:''}</div>`).join('')}
+function malPJs(){return Object.entries(S.pj).map(([id,c])=>({id,nom:c.nom||'Sans nom'})).sort((a,b)=>a.nom.localeCompare(b.nom))}
+function malHTML(){const f=ui.mf||(ui.mf={nom:'',fx:[],lev:'',dur:'',sel:new Set(),k:'amn'}),P=malPJs(),F=MALFX[f.k]||MALFX.amn,A=S.mal||[],G=S.malG||[];
+  return `<div class="flex" style="justify-content:space-between"><h3>Malédictions</h3><span class="note">${plur(A.length,'en cours',1)}</span></div>
+  <p class="note" style="margin:0">La forge : assemble ta malédiction (un nom, des effets, la façon de la lever), puis lance-la sur un ou plusieurs personnages. Ils sont prévenus, et l'effet s'applique sur leur fiche.</p>
+  <form id="mf-form" class="sec"><input id="mf-nom" placeholder="Nom : La soif de la source noire" value="${esc(f.nom)}" aria-label="Nom de la malédiction" style="width:100%">
+   <b class="sc">Effets</b>${f.fx.length?`<div class="mfx">${f.fx.map((x,i)=>`<div class="piece"><span>${fxLine(x)}</span><button type="button" class="sm red" data-mfdel="${i}" aria-label="Retirer l'effet">×</button></div>`).join('')}</div>`:'<p class="note" style="margin:0">Aucun effet pour l\'instant.</p>'}
+   <div class="flex"><select id="mf-k" aria-label="Effet à ajouter">${Object.entries(MALFX).map(([k,x])=>`<option value="${k}" ${k===f.k?'selected':''}>${x.nom}</option>`).join('')}</select>${F.num?`<input id="mf-v" type="number" min="1" max="10" value="${F.num}" aria-label="Malus" style="width:70px">`:F.txt?`<input id="mf-v" placeholder="Ex. : ne supporte plus la lumière du jour" aria-label="Effet libre" style="flex:1 1 200px">`:''}<button type="button" class="sm" data-mfadd="1">+ Ajouter l'effet</button></div>
+   <p class="note" style="margin:0">${esc(F.nom)} : ${esc(F.d(F.num||''))}.</p>
+   <b class="sc">Pour la lever</b><textarea id="mf-lev" placeholder="Boire l'eau claire du sanctuaire des Saules." aria-label="Condition pour lever la malédiction" style="min-height:56px">${esc(f.lev)}</textarea>
+   <label>Durée affichée au joueur <input id="mf-dur" placeholder="Jusqu'au prochain repos" value="${esc(f.dur)}" style="width:100%"></label>
+   <b class="sc">Sur qui ?</b><div class="chips">${P.map(x=>`<button type="button" class="chip pick ${f.sel.has(x.id)?'on':''}" data-mfp="${esc(x.id)}" aria-pressed="${f.sel.has(x.id)}">${esc(x.nom)}</button>`).join('')||'<span class="note">Aucun personnage.</span>'}</div>
+   <div class="flex"><button class="pri" data-mfgo="cast">Lancer la malédiction</button><button data-mfgo="keep">Garder dans le grimoire</button></div></form>
+  ${A.length?`<b class="sc">En cours</b>${A.map(m=>`<div class="rvl"><div><b>${esc(m.nom)}</b> · ${esc((S.pj[m.pj]||{}).nom||'personnage supprimé')}<div class="note">${(m.fx||[]).map(x=>(MALFX[x.k]||{}).nom).join(', ')}${m.dur?' · '+esc(m.dur):''}</div></div><button class="sm" data-mallift="${esc(m.id)}">Lever</button></div>`).join('')}`:''}
+  ${G.length?`<b class="sc">Grimoire des malédictions</b>${G.map(g=>`<div class="rvl"><div><b>${esc(g.nom)}</b><div class="note">${(g.fx||[]).map(x=>(MALFX[x.k]||{}).nom).join(', ')||'sans effet'}</div></div><div class="flex" style="gap:4px"><button class="sm" data-mfload="${esc(g.id)}">Reprendre</button><button class="sm red" data-mfgdel="${esc(g.id)}" aria-label="Supprimer du grimoire">×</button></div></div>`).join('')}`:''}`}
+function saveMal(L){S.mal=L;return w(db.doc('session/maledictions').set({l:L,t:Date.now()})).catch(()=>{})}
+function mfGrab(){const f=ui.mf;if(!f)return;const g=id=>$('#'+id);if(g('mf-nom'))f.nom=g('mf-nom').value;if(g('mf-lev'))f.lev=g('mf-lev').value;if(g('mf-dur'))f.dur=g('mf-dur').value}
+function mfGo(kind){mfGrab();const f=ui.mf,nom=f.nom.trim()||'Malédiction sans nom';if(!f.fx.length)return toast('Ajoutez au moins un effet.');
+  const base={nom,fx:f.fx,lev:f.lev.trim(),dur:f.dur.trim()};
+  if(kind==='keep'){const id=f.gid||rid();w(db.doc('mj/data/maledictions/'+id).set({...base,t:Date.now()})).catch(()=>{});S.malG=[{id,...base},...(S.malG||[]).filter(g=>g.id!==id)];toast('Gardée dans le grimoire');renderMJ();return}
+  const P=[...f.sel].filter(id=>S.pj[id]);if(!P.length)return toast('Choisissez au moins un personnage.');
+  saveMal([...(S.mal||[]),...P.map(pj=>({id:rid(),...base,pj,t:Date.now()}))]);toast('Malédiction lancée sur '+P.map(id=>S.pj[id].nom||'?').join(', '));
+  ui.mf={nom:'',fx:[],lev:'',dur:'',sel:new Set(),k:'amn'};render()}
+$('#v-mj').addEventListener('input',e=>{if(/^mf-(nom|lev|dur)$/.test(e.target.id))mfGrab()});
+$('#v-mj').addEventListener('change',e=>{if(e.target.id==='mf-k'){mfGrab();ui.mf.k=e.target.value;e.target.blur();renderMJ();$('#mf-k')?.focus()}});
+$('#v-mj').addEventListener('submit',e=>{if(e.target.id!=='mf-form')return;e.preventDefault();e.stopImmediatePropagation();mfGo((e.submitter&&e.submitter.dataset.mfgo)||'cast')},true);
+$('#v-mj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,f=ui.mf;if(!f)return;
+  if(D.mfp){f.sel.has(D.mfp)?f.sel.delete(D.mfp):f.sel.add(D.mfp);b.classList.toggle('on');b.setAttribute('aria-pressed',f.sel.has(D.mfp));return}
+  if(D.mfadd){mfGrab();const k=$('#mf-k').value,F=MALFX[k],v=$('#mf-v')?$('#mf-v').value.trim():'';if(F.txt&&!v)return toast('Décrivez l\'effet libre.');f.fx=[...f.fx.filter(x=>F.txt||F.num||x.k!==k),{k,v:F.num?Math.max(1,+v||F.num):v}];renderMJ();return}
+  if(D.mfdel){mfGrab();f.fx=f.fx.filter((_,i)=>i!==+D.mfdel);renderMJ();return}
+  if(D.mfload){const g=(S.malG||[]).find(x=>x.id===D.mfload);if(!g)return;ui.mf={nom:g.nom,fx:cl(g.fx||[]),lev:g.lev||'',dur:g.dur||'',sel:f.sel,k:f.k,gid:g.id};renderMJ();$('#mf-nom')?.focus();return}
+  if(D.mfgdel){if(ui.mfDel!==D.mfgdel){ui.mfDel=D.mfgdel;b.textContent='Supprimer ?';b.classList.add('pri');return}ui.mfDel=null;w(db.doc('mj/data/maledictions/'+D.mfgdel).delete()).catch(()=>{});S.malG=S.malG.filter(g=>g.id!==D.mfgdel);renderMJ()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mallift]');if(!b||!isMJ)return;e.stopImmediatePropagation();const m=(S.mal||[]).find(x=>x.id===b.dataset.mallift);if(!m)return;
+  saveMal(S.mal.filter(x=>x!==m));toast(`Malédiction levée : ${m.nom}`);render()},true);
+/* côté joueur : l'avertissement du grimoire noir */
+const malSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem('tc-malseen'))||[])}catch(e){return new Set()}};
+function renderMal(){const box=$('#maudit');if(!box)return;const seen=malSeen(),L=isMJ?[]:(S.mal||[]).filter(m=>S.pj[m.pj]&&S.pj[m.pj].owner===me&&!seen.has(m.id));
+  if(!L.length){box.hidden=true;box.innerHTML='';return}box.hidden=false;const m=L[0],c=S.pj[m.pj];
+  box.innerHTML=`<div class="malw" role="alert"><span class="malmk big" aria-hidden="true">☾</span><div><span class="note">Une malédiction frappe ${esc(c.nom||'ton personnage')}</span><h3>${esc(m.nom)}</h3><ul>${(m.fx||[]).map(x=>`<li>${fxLine(x)}</li>`).join('')}</ul>${m.dur?`<p class="note" style="margin:0">Durée : ${esc(m.dur)}</p>`:''}${m.lev?`<div class="riddle">Pour la lever : « ${esc(m.lev)} »</div>`:''}<div class="flex" style="margin-top:8px"><button class="sm pri" data-malok="${esc(m.id)}">J'ai compris</button></div></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-malok]');if(!b)return;const s=malSeen();s.add(b.dataset.malok);try{localStorage.setItem('tc-malseen',JSON.stringify([...s]))}catch(e){}renderMal()});
 function renderCarnet(){const el=$('#v-carnet');if(editing(el)){ui.cxDirty=true;return}ui.cxDirty=false;
   const nQ=(S.quetes||[]).filter(q=>q.etat==='cours').length,tab=ui.cxTab;
   const tabs=`<div class="cxtabs" role="tablist" aria-label="Carnet">${[['quetes',`Quêtes${nQ?` <span class="tag">${nQ} en cours</span>`:''}`],['renc',`Rencontres <span class="tag">${S.codex.length}</span>`],...(isMJ?[]:[['secrets',`Mes secrets${(S.recues||[]).length?` <span class="tag">${S.recues.length}</span>`:''}`]])].map(([k,t])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-cxtab="${k}">${t}</button>`).join('')}</div>`;
@@ -1254,7 +1318,7 @@ $('#v-carnet').addEventListener('submit',e=>{if(e.target.id!=='qform')return;e.p
   saveQuetes(old?L.map(x=>x.id===q.id?q:x):[q,...L]);ui.qEdit=null;toast(q.titre+(old?' enregistrée':' ajoutée au journal'));renderCarnet()});
 $('#v-carnet').addEventListener('input',e=>{const t=e.target,id=t.dataset.cxnote;if(!id)return;S.cnotes[id]=t.value;clearTimeout(ui.cxT);ui.cxT=setTimeout(()=>w(db.doc('cnotes/'+id).set({texte:t.value,maj:Date.now()})).catch(()=>{}),600)});
 /* ---------- Rendu et navigation ---------- */
-function render(){renderLetters();const v=ui.view;$('#v-joueurs').hidden=v!=='joueurs';$('#v-mj').hidden=v!=='mj';$('#v-table').hidden=v!=='table';$('#v-carnet').hidden=v!=='carnet';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#nav a[data-v=mj]').hidden=!isMJ;
+function render(){renderLetters();renderMal();const v=ui.view;$('#v-joueurs').hidden=v!=='joueurs';$('#v-mj').hidden=v!=='mj';$('#v-table').hidden=v!=='table';$('#v-carnet').hidden=v!=='carnet';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#nav a[data-v=mj]').hidden=!isMJ;
   if(v==='joueurs')renderJoueurs();if(v==='mj')renderMJ();if(v==='table')renderTable();if(v==='carnet')renderCarnet()}
 function setPlayerView(on){if(!realMJ)return;ui.asPlayer=!!on;isMJ=!on;const b=$('#pvbtn');b.textContent=on?'Revenir à la vue MJ':'Voir comme un joueur';b.setAttribute('aria-pressed',String(!!on));b.classList.toggle('pri',!!on);
   $('#pvstrip').hidden=!on;document.body.classList.toggle('asplayer',!!on);const w=$('#who');if(w.dataset.base==null)w.dataset.base=w.textContent;w.textContent=on?'Aperçu joueur':w.dataset.base;
@@ -1342,8 +1406,10 @@ async function boot(){let real=null;try{real=await window.claude?.use?.('db')}ca
   db.doc('session/dialogue').onSnapshot(s=>{S.dial=cl(s.data())||{};if(ui.view!=='joueurs')render()},()=>{});
   db.collection('rolls').orderBy('t','desc').limit(30).onSnapshot(s=>{S.rolls=s.docs.map(d=>cl(d.data()));applyPending();const fresh=S.rolls.find(r=>r.anim&&Array.isArray(r.r)&&Math.abs(Date.now()-r.t)<4000&&!animSeen().has(animKey(r)));if(fresh&&ui.view==='table')playDice(fresh);if(ui.view==='table'||ui.view==='mj')render()},()=>{});
   if(me&&me!=='anon')db.collection('lettres/'+me+'/l').onSnapshot(s=>{S.recues=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(b.t||0)-(a.t||0));renderLetters();if(ui.view==='carnet')render()},()=>{});
+  db.doc('session/maledictions').onSnapshot(s=>{S.mal=(cl(s.data())||{}).l||[];render()},()=>{});
   db.doc('session/boutique').onSnapshot(s=>{S.boutique=cl(s.data())||{};if(ui.view==='joueurs')render()},()=>{});
   if(isMJ){db.collection('mj/data/lettres').onSnapshot(s=>{S.lettres=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(b.t||0)-(a.t||0));watchLus();render()},()=>{});
+    db.collection('mj/data/maledictions').onSnapshot(s=>{S.malG=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(b.t||0)-(a.t||0));render()},()=>{});
     db.collection('mj/data/items').onSnapshot(s=>{S.items=s.docs.map(d=>({id:d.id,...cl(d.data())}));render()},()=>{});
     db.doc('mj/coffre').onSnapshot(s=>{S.coffre=cl(s.data())||{};render()},()=>{});
     db.collection('mj/data/scenes').onSnapshot(s=>{S.scenes=s.docs.map(d=>({id:d.id,...cl(d.data())})).sort((a,b)=>(a.t||0)-(b.t||0));render()},()=>{});
