@@ -455,7 +455,7 @@ body.asplayer header{box-shadow:inset 0 -2px 0 #c0c5cc}
   <section id="v-mj" hidden></section>
   <section id="v-table" hidden></section>
   <section id="v-carnet" hidden></section>
-<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 63</p></main>
+<div id="pvstrip" class="pvstrip" role="status" hidden><span><b>Aperçu joueur</b> : vous voyez la plateforme comme un joueur : onglet MJ, jet caché et infos secrètes des PNJ sont masqués.</span><button class="sm pri" type="button" data-pvoff>Revenir à la vue MJ</button></div><p class="note gut" id="vermark" style="text-align:center;margin:0 0 24px">Version 64</p></main>
 <div id="toast" class="toast" hidden></div>
 
 <script>
@@ -533,7 +533,7 @@ const roll=(n,f)=>Array.from({length:n},()=>1+Math.floor(Math.random()*f));
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 /* ---------- Malédictions ---------- */
 const MALFX={amn:{nom:'Amnésie',d:()=>"les descriptions des techniques et des objets s'effacent"},fai:{nom:'Faiblesse',d:v=>`−${v} aux jets d'attaque`,num:2},fra:{nom:'Fragilité',d:v=>`−${v} en défense`,num:2},
- oei:{nom:'Mauvais œil',d:()=>'chaque d20 est lancé deux fois, le pire est gardé'},mut:{nom:'Mutisme',d:()=>'plus aucune technique ni aucun sort ne peut être utilisé'},lib:{nom:'Effet libre',d:v=>v||'effet décrit par le MJ',txt:1}};
+ amp:{nom:'Amnésie profonde',d:()=>'les noms des techniques, recettes, pierres et objets sont remplacés par « Attaque 1 », « Objet 1 »…'},oei:{nom:'Mauvais œil',d:()=>'chaque d20 est lancé deux fois, le pire est gardé'},mut:{nom:'Mutisme',d:()=>'plus aucune technique ni aucun sort ne peut être utilisé'},lib:{nom:'Effet libre',d:v=>v||'effet décrit par le MJ',txt:1}};
 const fxTxt=x=>{const F=MALFX[x.k];return F?F.d(x.v):''};
 const fxLine=x=>{const F=MALFX[x.k];return F?(x.k==='lib'?esc(fxTxt(x)):`<b>${F.nom}</b> : ${esc(fxTxt(x))}`):''};
 function malOf(c){return (S.mal||[]).filter(m=>S.pj[m.pj]===c)}
@@ -1278,6 +1278,18 @@ $('#v-mj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(D.mfgdel){if(ui.mfDel!==D.mfgdel){ui.mfDel=D.mfgdel;b.textContent='Supprimer ?';b.classList.add('pri');return}ui.mfDel=null;w(db.doc('mj/data/maledictions/'+D.mfgdel).delete()).catch(()=>{});S.malG=S.malG.filter(g=>g.id!==D.mfgdel);renderMJ()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mallift]');if(!b||!isMJ)return;e.stopImmediatePropagation();const m=(S.mal||[]).find(x=>x.id===b.dataset.mallift);if(!m)return;
   saveMal(S.mal.filter(x=>x!==m));toast(`Malédiction levée : ${m.nom}`);render()},true);
+/* amnésie profonde : le joueur maudit voit des noms de remplacement, partout où ils s'affichent pour lui */
+function ampMap(c){const M=new Map(),put=(n,a)=>{n=typeof n==='string'?n:(n&&n.n)||'';if(n&&!M.has(n))M.set(n,a)};const alch=c.classe==='Alchimiste';
+  let i=0;(c.tech||[]).forEach(n=>put(n,(alch?'Recette ':'Attaque ')+(++i)));if(alch)i=0;voieTechs(c).forEach(t=>put(t[0],'Attaque '+(++i)));(c.caps||[]).forEach(x=>put(x,'Attaque '+(++i)));
+  let j=0;(c.pierres||[]).forEach(n=>put(n,'Pierre '+(++j)));let k=0;(c.inv||[]).forEach(x=>put(x,'Objet '+(++k)));return M}
+function ampMask(){if(isMJ)return;const ids=Object.keys(S.pj).filter(id=>S.pj[id].owner===me&&malHas(S.pj[id],'amp'));if(!ids.length)return;
+  const all=new Map();ids.forEach(id=>ampMap(S.pj[id]).forEach((a,n)=>all.has(n)||all.set(n,a)));
+  const roots=[...ids.map(id=>document.querySelector(`.sheet[data-id="${CSS.escape(id)}"]`)),ids.includes(ui.tsel)?$('.tfiche'):null,...document.querySelectorAll('.feed,#dicemodal,#toast')].filter(Boolean);
+  const L=[...all].sort((a,b)=>b[0].length-a[0].length);if(!L.length)return;
+  const fix=t=>{let o=t;for(const [n,a] of L)if(o.includes(n))o=o.split(n).join(a);return o};
+  for(const r of roots){const tw=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){if(n.parentElement&&n.parentElement.closest('#inv-pick,#pier-pick'))continue;const v=fix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+    r.querySelectorAll('[aria-label],[title]').forEach(e=>{['aria-label','title'].forEach(k=>{const v=e.getAttribute(k);if(v){const f=fix(v);if(f!==v)e.setAttribute(k,f)}})})}}
+new MutationObserver(()=>{if(ampMask.q)return;ampMask.q=requestAnimationFrame(()=>{ampMask.q=0;try{ampMask()}catch(e){}})}).observe(document.body,{subtree:true,childList:true,characterData:true});
 /* côté joueur : l'avertissement du grimoire noir */
 const malSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem('tc-malseen'))||[])}catch(e){return new Set()}};
 function renderMal(){const box=$('#maudit');if(!box)return;const seen=malSeen(),L=isMJ?[]:(S.mal||[]).filter(m=>S.pj[m.pj]&&S.pj[m.pj].owner===me&&!seen.has(m.id));
